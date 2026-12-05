@@ -1,7 +1,7 @@
 ---
 layout: post
 title: "Automate EC2 Configuration Management with State Manager"
-description: "This article introduces AWS Systems Manager's State Manager feature, demonstrating how to use Associations to continuously maintain the desired state of EC2 and implement automated tasks such as regular password rotation."
+description: "Use AWS Systems Manager State Manager associations to keep EC2 in its desired state and automate tasks such as regular password rotation."
 author: Mark_Mew
 categories: [AWS, Systems Manager]
 tags: [AWS, EC2, SSM, State Manager]

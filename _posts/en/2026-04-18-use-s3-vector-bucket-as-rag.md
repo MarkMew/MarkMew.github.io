@@ -1,6 +1,7 @@
 ---
 layout: post
 title: "S3 Vector Bucket Hands-On: Turn the Latest Lingerie Catalog into a Searchable Vector Knowledge Base with Amazon Nova"
+seo_title: "S3 Vector Bucket Hands-On: A RAG Knowledge Base with Nova"
 description: "Build a product catalog retrieval example with S3 Vectors and Amazon Nova, from embedding and storing catalog entries to querying the vector index."
 author: Mark_Mew
 categories: [AWS, S3]

@@ -1,7 +1,8 @@
 ---
 layout: post
 title: "AWS WAF Beyond the Basics: Rate-Based Rules, Custom Rules, WAF Logs, and Moving from Count to Block"
-description: "A follow-up to the web ACL intro: how to set up AWS WAF rate-based rules, handle false positives with custom rules, choose between CloudWatch Logs and S3 for WAF logs, and what to check before switching rules from Count to Block."
+seo_title: "AWS WAF Rate-Based Rules, Custom Rules, and Logging"
+description: "Set up AWS WAF rate-based rules, handle false positives with custom rules, pick CloudWatch Logs or S3 for logs, and safely move Count to Block."
 author: Mark_Mew
 categories: [AWS, WAF & Shield]
 tags: [AWS WAF, Rate-based Rule, Web ACL, CloudWatch Logs, Terraform]

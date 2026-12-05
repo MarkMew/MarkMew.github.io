@@ -1,7 +1,7 @@
 ---
 layout: post
 title: "AWS EKS RBAC Guide: Add a Namespace Admin User"
-description: "Learn how to add an admin user for a specific namespace in AWS EKS, including IAM Policy, EKS Access Entry, Role, RoleBinding, ClusterRole, and ClusterRoleBinding setup."
+description: "Add a namespace admin user in AWS EKS with IAM policies, EKS Access Entries, Roles, RoleBindings, ClusterRoles, and ClusterRoleBindings."
 date: 2026-03-31
 categories: [K8S]
 tags: [EKS, K8S, RBAC, IAM]

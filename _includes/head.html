@@ -2,6 +2,33 @@
 {% assign localized_title = localized_site.title | default: site.title %}
 {% assign localized_tagline = localized_site.tagline | default: site.tagline %}
 {% assign localized_description = localized_site.description | default: site.description %}
+{%- comment -%}
+  Pages without their own `description` (list pages, archives, 404) would all
+  fall back to the site description; give each page type its own text instead.
+{%- endcomment -%}
+{% unless page.description %}
+  {% assign seo_descriptions = site.data.locales[lang].seo_descriptions %}
+  {% assign page_description = nil %}
+  {% case page.layout %}
+    {% when 'archives', 'categories', 'tags' %}
+      {% assign page_description = seo_descriptions[page.layout] %}
+    {% when 'category', 'tag' %}
+      {% assign page_description = seo_descriptions[page.layout] | replace: '{name}', page.title %}
+    {% when 'home' %}
+      {% if paginator.page > 1 %}
+        {% assign page_description = seo_descriptions.page
+          | replace: '{n}', paginator.page
+          | append: localized_description
+        %}
+      {% endif %}
+  {% endcase %}
+  {% if page.url == '/404.html' %}
+    {% assign page_description = seo_descriptions.not_found %}
+  {% endif %}
+  {% if page_description %}
+    {% assign localized_description = page_description %}
+  {% endif %}
+{% endunless %}
 {% assign tab_key = page.url | remove: '/' %}
 {% assign localized_page_title = site.data.locales[lang].tabs[tab_key] | default: page.title %}
 {% if page.layout == 'post' %}
@@ -138,12 +165,20 @@
 
   {{ seo_tags }}
 
-  <title>
-    {%- unless page.layout == 'home' -%}
-      {{ localized_page_title | append: ' | ' }}
-    {%- endunless -%}
-    {{ localized_title }}
-  </title>
+  {%- comment -%}
+    Keep <title> within ~60 characters for search results:
+    use the optional `seo_title` front matter when the full title is too long,
+    and append the site name only when the result still fits.
+  {%- endcomment -%}
+  {%- assign document_title = localized_title -%}
+  {%- unless page.layout == 'home' -%}
+    {%- assign document_title = page.seo_title | default: localized_page_title -%}
+    {%- capture branded_title -%}{{ document_title }} | {{ localized_title }}{%- endcapture -%}
+    {%- if branded_title.size <= 60 -%}
+      {%- assign document_title = branded_title -%}
+    {%- endif -%}
+  {%- endunless -%}
+  <title>{{ document_title }}</title>
 
   {% include_cached favicons.html %}
 

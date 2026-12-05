@@ -1,6 +1,7 @@
 ---
 layout: post
 title: "VM Server Not Reachable from Host? localhost vs 127.0.0.1 vs 0.0.0.0"
+seo_title: "VM Server Unreachable? localhost vs 127.0.0.1 vs 0.0.0.0"
 description: "Learn why a VM server is unreachable from the host and how localhost, 127.0.0.1, 0.0.0.0, NAT, Vagrant port forwarding, and Docker affect connectivity."
 author: Mark_Mew
 tags: [Docker, network]

@@ -1,6 +1,7 @@
 ---
 layout: post
 title: "EKS Secrets Store CSI 同步問題：啟用 syncSecret.enabled 解決 Secret 未建立"
+seo_title: "EKS Secrets Store CSI 同步問題：啟用 syncSecret.enabled"
 image: https://fastly.picsum.photos/id/640/1200/630.jpg?hmac=CKdVQUIpKChIXGzl64-BK3Q6687VM9yIB4PZzYcL_Rw
 description: "記錄 AWS Secrets Manager 搭配 Secrets Store CSI Driver 時，SecretProviderClass 已建立卻沒有同步出 Kubernetes Secret 的問題，最後透過更新 Helm 的 syncSecret.enabled 屬性解決。"
 author: Mark_Mew

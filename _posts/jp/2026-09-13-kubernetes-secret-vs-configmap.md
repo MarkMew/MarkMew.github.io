@@ -1,6 +1,7 @@
 ---
 layout: post
 title: "Kubernetes Secret と ConfigMap の違い：Base64 は暗号化ではないのに、なぜ Secret を使う？"
+seo_title: "Kubernetes Secret と ConfigMap の違い：なぜ Secret を使う？"
 image: https://fastly.picsum.photos/id/523/1200/630.jpg?hmac=eqnaeTHYrg6DamyKUBWUMQWNjCykDblhXWO7my-QSz4
 description: "Kubernetes Secret は Base64 なのに、なぜパスワードを ConfigMap に入れてはいけないのか。RBAC、保存時の暗号化、外部のシークレット管理ツールとの連携から考えます。"
 author: Mark_Mew

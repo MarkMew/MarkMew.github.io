@@ -7,7 +7,17 @@ site:
   language_label: 語言
   title: 雲端魔法師
   tagline: 一個專注於雲端的工程師
-  description: AWS、Kubernetes、CI/CD、Linux 與雲端基礎架構的實戰筆記與教學。
+  description: 雲端工程師的技術部落格，分享 AWS、Kubernetes、CI/CD、Linux 與雲端基礎架構的實戰筆記、踩坑紀錄與步驟教學，幫你更快解決工作上遇到的實際問題。
+
+# Meta descriptions for pages without their own description
+seo_descriptions:
+  archives: "依發表日期瀏覽雲端魔法師的所有文章，從最新到最早完整列出 AWS、Kubernetes、CI/CD、Linux 與雲端基礎架構的實戰筆記與教學，快速找到你想看的內容。"
+  categories: "依分類瀏覽雲端魔法師的文章，涵蓋 AWS、EKS、S3、RDS、CI/CD、資安、Java 與可觀測性等主題，從分類快速找到相關的實戰筆記、踩坑紀錄與步驟教學。"
+  tags: "依標籤瀏覽雲端魔法師的文章，從 IAM、Terraform、Docker、Kubernetes 到 CVE 等關鍵字，一次找到同一技術主題下的所有實戰筆記與教學。"
+  category: "雲端魔法師「{name}」分類下的所有文章，依發表日期整理這個主題的實戰筆記、踩坑紀錄與步驟教學，幫你快速掌握相關技術、常見問題與工作上實際可用的做法。"
+  tag: "雲端魔法師標記為「{name}」的所有文章，集中整理與這個關鍵字相關的實戰筆記、踩坑紀錄與步驟教學，方便你一次查找同一技術主題下的所有內容與實務做法。"
+  page: "文章列表第 {n} 頁｜"
+  not_found: "找不到你要的頁面，它可能已被移動或刪除。回到雲端魔法師首頁，或用搜尋找 AWS、Kubernetes、CI/CD 與雲端基礎架構的實戰筆記與教學。"
 
 layout:
   post: 文章

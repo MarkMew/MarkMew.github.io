@@ -1,8 +1,9 @@
 ---
 layout: post
 title: "Kubernetes Secret vs. ConfigMap: Why Use Secrets If Base64 Isn't Encryption?"
+seo_title: "Kubernetes Secret vs ConfigMap: Why Secrets Still Matter"
 image: https://fastly.picsum.photos/id/523/1200/630.jpg?hmac=eqnaeTHYrg6DamyKUBWUMQWNjCykDblhXWO7my-QSz4
-description: "Why store credentials in Kubernetes Secrets when Base64 isn't encryption? A practical look at RBAC, encryption at rest, and how Secrets work with credential management tools."
+description: "Base64 isn't encryption, so why use Kubernetes Secrets? A practical look at RBAC, encryption at rest, and credential management tools."
 author: Mark_Mew
 categories: [K8S]
 tags: [K8S, Kubernetes, Secret, ConfigMap, RBAC]

@@ -1,6 +1,7 @@
 ---
 layout: post
 title: "ALB 預設 ELBSecurityPolicy-2016-08 不安全嗎？如何升級 Security Policy 通過稽核"
+seo_title: "ALB 預設 ELBSecurityPolicy-2016-08 安全嗎？升級以通過稽核"
 description: "ALB 以 CLI、CloudFormation、Terraform 建立 HTTPS Listener 時預設可能是 ELBSecurityPolicy-2016-08，仍允許 TLS 1.0/1.1 與 CBC 加密套件。本文整理如何選擇、切換與驗證新的 Security Policy。"
 author: Mark_Mew
 categories: [AWS, ALB]

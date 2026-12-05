@@ -1,6 +1,7 @@
 ---
 layout: post
 title: "Amazon S3 Request Metricsを有効にする方法：CloudWatchでリクエスト、エラー、レイテンシーを監視する"
+seo_title: "Amazon S3 Request Metrics を有効にして CloudWatch で監視する"
 image: https://fastly.picsum.photos/id/403/1200/630.jpg?hmac=s8l5rkJ33EaYe1pNzAO8voSUhrQoQlScUq0cxuPM2bk
 description: "Amazon S3のStorage MetricsとRequest Metricsの違い、およびAWS Console、AWS CLI、Terraform、CloudFormationでリクエストメトリクスを有効にする方法を解説します。"
 author: Mark_Mew

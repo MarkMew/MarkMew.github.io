@@ -1,6 +1,7 @@
 ---
 layout: post
 title: "EKS Secrets Store CSI の同期問題：syncSecret.enabled を有効にして Secret が作成されない問題を解決"
+seo_title: "EKS Secrets Store CSI：syncSecret.enabled で Secret 未作成を解決"
 image: https://fastly.picsum.photos/id/640/1200/630.jpg?hmac=CKdVQUIpKChIXGzl64-BK3Q6687VM9yIB4PZzYcL_Rw
 description: "AWS Secrets Manager と Secrets Store CSI Driver の連携で、SecretProviderClass は存在するのに Kubernetes Secret が同期されない問題を、Helm の syncSecret.enabled 設定を更新して解決した記録です。"
 author: Mark_Mew

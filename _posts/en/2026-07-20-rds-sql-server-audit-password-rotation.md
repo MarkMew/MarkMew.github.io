@@ -1,8 +1,9 @@
 ---
 layout: post
 title: "AWS SQL Server Setup Extension: Audit Configuration and Password Rotation"
+seo_title: "RDS SQL Server Setup: Audit and Password Rotation"
 image: https://fastly.picsum.photos/id/844/1200/630.jpg?hmac=xWnHR7ImvXCXUaOdMpl3LvSW6QGm3mx6DlbjtClUiIo
-description: "Extend a basic RDS for SQL Server setup with SQL Server Audit, S3 audit log storage, IAM role permissions, and master user password management and rotation with AWS Secrets Manager."
+description: "Extend RDS for SQL Server with SQL Server Audit, S3 audit log storage, IAM role permissions, and master password rotation in Secrets Manager."
 author: Mark_Mew
 categories: [AWS, RDS]
 tags: [Database, RDS, SQL Server]

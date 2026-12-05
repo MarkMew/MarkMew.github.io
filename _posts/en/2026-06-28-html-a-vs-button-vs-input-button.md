@@ -1,7 +1,8 @@
 ---
 layout: post
 title: 'Stop Using Links as Buttons: When to Use a, button, or input type="button"'
-description: 'a, button, and input type="button" can all look like buttons, but they differ in semantics, keyboard interaction, form behavior, styling flexibility, and accessibility. Learn which HTML element to use and when.'
+seo_title: "HTML Links vs Buttons: a, button, or input type=\"button\""
+description: "a, button, and input type=\"button\" differ in semantics, keyboard support, form behavior, and accessibility. Learn which HTML element to use."
 author: Mark_Mew
 categories: [HTML]
 tags: [html, button, accessibility]

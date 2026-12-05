@@ -1,6 +1,7 @@
 ---
 layout: post
 title: "Three Levels of String Reversal: Junior Writes for, Beginner Uses reverse, Expert Uses \\u202E?"
+seo_title: "Three Levels of String Reversal: for, reverse, and U+202E"
 description: "Compare three ways to reverse a JavaScript string: writing a for loop, using reverse, and the Unicode \\u202E display trick."
 author: Mark_Mew
 category: Tricks

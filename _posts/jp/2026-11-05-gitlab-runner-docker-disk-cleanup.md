@@ -1,7 +1,7 @@
 ---
 layout: post
 title: "GitLab CI Runner のディスク容量不足：Docker イメージとボリュームのクリーンアップ記録"
-description: "GitLab CI Runner ホストのディスク容量が不足したときの調査記録です。df、システムログ、Docker ビルドキャッシュを順に確認し、最終的に Docker イメージと Runner のキャッシュボリュームを整理した流れと、docker system prune・docker volume prune・clear-docker-cache の違いやリスクをまとめます。"
+description: "GitLab CI Runner ホストのディスク不足を調査し、Docker イメージと Runner キャッシュボリュームを整理した記録です。docker system prune と clear-docker-cache の違いやリスクも解説します。"
 author: Mark_Mew
 categories: [CICD, GitLab]
 tags: [GitLab Runner, Docker, CI/CD, Ubuntu, Disk Cleanup]

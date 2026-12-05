@@ -1,7 +1,7 @@
 ---
 layout: post
 title: "GitLab CI Runner 磁碟空間不足：Docker Images 與 Volumes 清理實戰"
-description: "GitLab CI Runner 主機磁碟空間不足的排查紀錄：從 df、系統 Log、Docker Build Cache 一路查到 Docker Images 與 Runner Cache Volumes，並說明 docker system prune、docker volume prune 與 clear-docker-cache 的差異與風險。"
+description: "GitLab CI Runner 主機磁碟空間不足的排查紀錄：一路查到 Docker Images 與 Runner Cache Volumes，並說明 docker system prune、docker volume prune 與 clear-docker-cache 的差異與風險。"
 author: Mark_Mew
 categories: [CICD, GitLab]
 tags: [GitLab Runner, Docker, CI/CD, Ubuntu, Disk Cleanup]

@@ -1,8 +1,9 @@
 ---
 layout: post
 title: "How to Enable Amazon S3 Request Metrics: Monitor Requests, Errors, and Latency with CloudWatch"
+seo_title: "Enable Amazon S3 Request Metrics in CloudWatch"
 image: https://fastly.picsum.photos/id/403/1200/630.jpg?hmac=s8l5rkJ33EaYe1pNzAO8voSUhrQoQlScUq0cxuPM2bk
-description: "Learn the difference between Amazon S3 Storage Metrics and Request Metrics, and enable request metrics using the AWS Console, AWS CLI, Terraform, or CloudFormation."
+description: "Understand S3 Storage Metrics vs Request Metrics, and enable request metrics with the AWS Console, AWS CLI, Terraform, or CloudFormation."
 author: Mark_Mew
 categories: [AWS, S3]
 tags: [AWS, S3, CloudWatch, Terraform]

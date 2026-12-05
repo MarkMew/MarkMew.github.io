@@ -7,7 +7,17 @@ site:
   language_label: 言語
   title: クラウド魔法使い
   tagline: クラウドに特化したエンジニア
-  description: AWS、Kubernetes、CI/CD、クラウドインフラに関する実践的なメモと解説をまとめています。
+  description: クラウドエンジニアによる技術ブログ。AWS、Kubernetes、CI/CD、Linux、クラウドインフラの実践メモやトラブルシューティング、手順解説をまとめ、現場の課題をすばやく解決するヒントを紹介します。
+
+# Meta descriptions for pages without their own description
+seo_descriptions:
+  archives: "クラウド魔法使いの全記事を投稿日順に一覧できます。AWS、Kubernetes、CI/CD、Linux、クラウドインフラの実践メモや手順解説を新しい順にまとめています。"
+  categories: "クラウド魔法使いの記事をカテゴリー別に一覧できます。AWS、EKS、S3、RDS、CI/CD、セキュリティ、Java、オブザーバビリティなどのテーマから関連記事をすばやく探せます。"
+  tags: "クラウド魔法使いの記事をタグ別に一覧できます。IAM、Terraform、Docker、Kubernetes、CVE などのキーワードから、同じ技術テーマの記事をまとめて探せます。"
+  category: "クラウド魔法使いの「{name}」カテゴリーの記事一覧です。このテーマに関する実践メモ、トラブルシューティング、手順解説を投稿日順にまとめています。"
+  tag: "クラウド魔法使いで「{name}」タグが付いた記事の一覧です。このキーワードに関する実践メモ、トラブルシューティング、手順解説をまとめて確認できます。"
+  page: "記事一覧 {n} ページ目｜"
+  not_found: "お探しのページは移動または削除された可能性があります。クラウド魔法使いのトップページに戻るか、検索で AWS、Kubernetes、CI/CD の記事を探してください。"
 
 layout:
   post: 投稿

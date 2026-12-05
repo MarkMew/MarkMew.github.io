@@ -1,7 +1,7 @@
 ---
 layout: post
 title: "不改後端程式，用 ALB 設定改善 7 項常見 Web 弱點掃描警告"
-description: "整理 HTTP Request Smuggling、Invalid Header、弱 Cipher Suites、HSTS、X-Content-Type-Options、X-Frame-Options 與 CSP 這 7 項常見掃描警告，哪些能用 ALB 的 Attribute、Listener Attribute 與 Security Policy 處理，並提供 AWS CLI、Terraform 與驗證方式。"
+description: "整理 HTTP Request Smuggling、弱 Cipher Suites、HSTS、CSP 等 7 項常見掃描警告，哪些能用 ALB 的 Attribute 與 Security Policy 處理，並附 AWS CLI、Terraform 與驗證方式。"
 author: Mark_Mew
 categories: [AWS, ALB]
 tags: [AWS, ALB, Security, HTTP, TLS, Terraform]

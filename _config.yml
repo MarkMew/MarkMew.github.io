@@ -19,7 +19,7 @@ title: 雲端魔法師 # the main title
 tagline: 一個專注於雲端的工程師 # it will display as the subtitle
 
 description: >- # used by seo meta and the atom feed
-  AWS、Kubernetes、CI/CD、Linux 與雲端基礎架構的實戰筆記與教學。
+  雲端工程師的技術部落格，分享 AWS、Kubernetes、CI/CD、Linux 與雲端基礎架構的實戰筆記、踩坑紀錄與步驟教學，幫你更快解決工作上遇到的實際問題。
 
 # Fill in the protocol & hostname for your site.
 # E.g. 'https://username.github.io', note that it does not end with a '/'.

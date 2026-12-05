@@ -1,7 +1,8 @@
 ---
 layout: post
 title: "How Spring Resolves Circular Dependencies: Starting from the Three-Level Cache"
-description: "Starting from how circular dependencies form, this post explains how Spring's three-level cache exposes half-built beans early, why constructor injection and prototype scope cannot be resolved, how the cache relates to AOP proxies, and how to handle circular dependencies in practice, ordered by recommendation."
+seo_title: "How Spring Resolves Circular Dependencies: 3-Level Cache"
+description: "How Spring's three-level cache resolves circular dependencies, why constructor injection can't be resolved, and how to fix them in practice."
 author: Mark_Mew
 categories: [Java]
 tags: [Java, Spring, Spring Boot, IoC, Circular Dependency]

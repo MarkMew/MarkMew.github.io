@@ -1,8 +1,9 @@
 ---
 layout: post
 title: "Fixing Secrets Store CSI Sync on EKS: Enable syncSecret.enabled to Create Kubernetes Secrets"
+seo_title: "Fix Secrets Store CSI Sync on EKS with syncSecret.enabled"
 image: https://fastly.picsum.photos/id/640/1200/630.jpg?hmac=CKdVQUIpKChIXGzl64-BK3Q6687VM9yIB4PZzYcL_Rw
-description: "Troubleshooting missing Kubernetes Secrets when using AWS Secrets Manager with the Secrets Store CSI Driver, and resolving the issue by enabling the syncSecret.enabled Helm setting."
+description: "Kubernetes Secrets missing with the Secrets Store CSI Driver and AWS Secrets Manager? Fix it by enabling the syncSecret.enabled Helm setting."
 author: Mark_Mew
 categories: [K8S]
 tags: [EKS, K8S, Secrets Manager, Secrets Store CSI Driver, Helm]

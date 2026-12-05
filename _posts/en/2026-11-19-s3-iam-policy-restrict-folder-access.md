@@ -1,7 +1,8 @@
 ---
 layout: post
 title: "Restrict S3 Access to a Specific Folder with IAM Policy: s3:prefix and s3:delimiter"
-description: "Learn how to write an IAM policy that limits a user to a single folder in an S3 bucket, how to use the s3:prefix, s3:delimiter, and Null conditions, and why a common Deny-based policy fails, while keeping WinSCP and S3 Browser working."
+seo_title: "Restrict S3 Folder Access with s3:prefix and s3:delimiter"
+description: "Limit a user to one S3 folder with an IAM policy using s3:prefix, s3:delimiter, and Null conditions, and why a common Deny policy fails."
 author: Mark_Mew
 categories: [AWS, S3]
 tags: [AWS, S3, IAM]

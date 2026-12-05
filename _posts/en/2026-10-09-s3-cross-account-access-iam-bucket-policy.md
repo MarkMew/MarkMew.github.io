@@ -2,7 +2,7 @@
 layout: post
 title: "Cross-Account S3 Access: Setting Up IAM and Bucket Policies"
 image: https://fastly.picsum.photos/id/905/1200/630.jpg?hmac=ZWehW4CmzynIJ9lxyGHPkwHnki7vekeNFaXiaJWJaeo
-description: "Set up read-only S3 access across AWS accounts with IAM and bucket policies, restrict access to a prefix, verify it with the AWS CLI, and troubleshoot AccessDenied errors."
+description: "Grant read-only S3 access across AWS accounts with IAM and bucket policies, limit it to a prefix, verify with the CLI, and fix AccessDenied."
 author: Mark_Mew
 categories: [AWS, S3]
 tags: [AWS, S3, IAM]

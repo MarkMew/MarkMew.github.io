@@ -1,7 +1,7 @@
 ---
 layout: post
 title: "Add SSO to Uptime Kuma with AWS ALB and Entra ID"
-description: "Uptime Kuma does not provide native SSO. This article shows how to use AWS Application Load Balancer OIDC authentication with Microsoft Entra ID to centralize access to your monitoring entry point."
+description: "Uptime Kuma has no native SSO. Add it with AWS Application Load Balancer OIDC authentication and Microsoft Entra ID to protect your dashboard."
 author: Mark_Mew
 categories: [AWS, ALB]
 tags: [DevOps, Observability, monitor, ALB]

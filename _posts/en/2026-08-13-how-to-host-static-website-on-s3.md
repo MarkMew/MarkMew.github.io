@@ -2,7 +2,7 @@
 layout: post
 title: "How to Host a Static Website on Amazon S3"
 image: https://fastly.picsum.photos/id/954/1200/630.jpg?hmac=c_eAwJdG1uf9VexIXGqgw1DL9Rrtj96kbFIedSnoV7U
-description: "Learn how to build a static website with Amazon S3 using the Console and Terraform, including bucket creation, static website hosting, public access policies, redirects, and uploading and testing website files."
+description: "Build a static website on Amazon S3 with the Console and Terraform: bucket setup, website hosting, public access policy, redirects, testing."
 author: Mark_Mew
 categories: [AWS, S3]
 tags: [AWS, S3, Static Website, Terraform]

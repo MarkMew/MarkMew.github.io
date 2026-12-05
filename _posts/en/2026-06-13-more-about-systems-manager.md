@@ -1,7 +1,8 @@
 ---
 layout: post
 title: "More about AWS Systems Manager: Inventory, Compliance and Configuration Management"
-description: "Deep dive into AWS Systems Manager: inventory collection, patch & compliance tracking, maintenance windows, AppConfig and Parameter Store for automated ops and ISO audit readiness."
+seo_title: "AWS Systems Manager: Inventory, Compliance, and Config"
+description: "AWS Systems Manager beyond the basics: inventory, patch compliance, maintenance windows, AppConfig, and Parameter Store for ISO audits."
 author: Mark_Mew
 categories: [AWS, Systems Manager]
 tags: [AWS, SSM, State Manager, Systems Manager, ISO, Audit, Inventory, Compliance]

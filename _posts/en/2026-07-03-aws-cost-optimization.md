@@ -1,7 +1,8 @@
 ---
 layout: post
 title: "AWS Cost Optimization in Practice: From Resource Inventory to Savings Plans"
-description: "AWS cost optimization is about more than purchasing RIs. This article presents a sustainable FinOps approach covering cost visibility, idle resource cleanup, rightsizing, S3 Lifecycle, Spot, ALB consolidation, and scheduled shutdowns."
+seo_title: "AWS Cost Optimization: Resource Inventory to Savings Plans"
+description: "A sustainable AWS FinOps approach beyond RIs: cost visibility, idle cleanup, rightsizing, S3 Lifecycle, Spot, ALB consolidation, and shutdowns."
 author: Mark_Mew
 categories: [AWS]
 tags: [AWS, Cost Management]

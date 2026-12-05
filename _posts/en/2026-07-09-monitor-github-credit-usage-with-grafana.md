@@ -1,8 +1,9 @@
 ---
 layout: post
 title: "Monitor GitHub Copilot Credit Usage with the GitHub API and Grafana Dashboard"
+seo_title: "Monitor GitHub Copilot Credit Usage with Grafana"
 image: https://fastly.picsum.photos/id/137/1200/630.jpg?hmac=0Du7WYxJIaG3T7HmbntNJYWs9zBTmHs0hIkWpR3azNk
-description: "GitHub Copilot Credit usage is not always suitable for everyone to view directly in GitHub. This article shows how to fetch the data through the GitHub API and send it to a Grafana Dashboard."
+description: "Not everyone should check GitHub Copilot Credit usage in GitHub itself. Fetch it through the GitHub API and chart it on a Grafana dashboard."
 author: Mark_Mew
 categories: [GitHub]
 tags: [GitHub, GitHub Copilot]

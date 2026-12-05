@@ -1,7 +1,8 @@
 ---
 layout: post
 title: "Java Interface 的演變：從 default、private 方法到 sealed interface 與 record"
-description: "整理 Java 8 到 Java 21 之間 interface 的演變：default 方法如何讓已發布的 API 向下相容、Java 9 private 方法解決的問題、多重 default 衝突的處理，以及 Java 16 record、Java 17 sealed interface 搭配 Java 21 switch 模式比對的用法，並與 Python dataclass 對照。"
+seo_title: "Java Interface 演變：從 default 方法到 sealed 與 record"
+description: "整理 Java 8 到 Java 21 之間 interface 的演變：default 與 private 方法、多重 default 衝突的處理，以及 record、sealed interface 搭配 switch 模式比對的用法。"
 author: Mark_Mew
 categories: [Java]
 tags: [Java, Interface, Record, Sealed, Pattern Matching, Python]

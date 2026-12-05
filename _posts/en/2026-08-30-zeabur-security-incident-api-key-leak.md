@@ -1,8 +1,9 @@
 ---
 layout: post
 title: "Zeabur Security Incident Explained: API Key Leak Review and Lessons Learned"
+seo_title: "Zeabur Security Incident: API Key Leak and Lessons Learned"
 image: https://fastly.picsum.photos/id/258/1200/630.jpg?hmac=1tNJdsrdyuIv3qsmBvgDQVZjIs5pTV_JqsWFtqD3Qik
-description: "A breakdown of the August 2026 Zeabur security incident, covering how OpenAI, AWS, and other API keys were leaked, the official response, and the immediate steps users should take."
+description: "Breaking down the August 2026 Zeabur incident: how OpenAI, AWS, and other API keys leaked, the official response, and what users should do."
 author: Mark_Mew
 categories: [Security]
 tags: [Zeabur, Security, AI, LiteLLM, API Key]

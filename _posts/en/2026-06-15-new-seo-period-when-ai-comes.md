@@ -1,7 +1,7 @@
 ---
 layout: post
 title: "SEO and AI Search: What Changes for Website Content?"
-description: "A perspective on AI search and practical website basics: make pages crawlable, explain topics clearly, and add firsthand value instead of chasing unverified AI indexing tactics."
+description: "SEO in the age of AI search: make pages crawlable, explain topics clearly, and add firsthand value instead of chasing unverified AI tricks."
 author: Mark_Mew
 categories: [SEO]
 tags: [SEO, AI]

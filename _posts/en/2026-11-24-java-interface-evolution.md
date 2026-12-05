@@ -1,7 +1,8 @@
 ---
 layout: post
 title: "The Evolution of Java Interfaces: From default and private Methods to Sealed Interfaces and Records"
-description: "A walkthrough of how Java interfaces evolved from Java 8 to Java 21: how default methods keep published APIs backward compatible, what Java 9 private methods fix, how to resolve conflicting default methods, and how Java 16 records and Java 17 sealed interfaces work with Java 21 switch pattern matching, with a comparison to Python dataclasses."
+seo_title: "Java Interface Evolution: default Methods to Sealed Types"
+description: "How Java interfaces evolved from Java 8 to 21: default and private methods, resolving default conflicts, records, and sealed interfaces."
 author: Mark_Mew
 categories: [Java]
 tags: [Java, Interface, Record, Sealed, Pattern Matching, Python]

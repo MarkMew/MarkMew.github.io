@@ -1,6 +1,7 @@
 ---
 layout: post
 title: "S3 Vector Bucket 実践: Amazon Nova で最新ランジェリー商品カタログを検索可能なベクトル知識ベースにする"
+seo_title: "S3 Vector Bucket 実践：Amazon Nova でベクトル知識ベースを構築"
 description: "S3 Vectors と Amazon Nova を使い、商品カタログのベクトル化、保存、検索までを実装例で説明します。"
 author: Mark_Mew
 categories: [AWS, S3]

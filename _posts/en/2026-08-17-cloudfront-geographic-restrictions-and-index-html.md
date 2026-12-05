@@ -1,8 +1,9 @@
 ---
 layout: post
 title: "Restrict Geographic Access in CloudFront and Automatically Use index.html for Paths"
+seo_title: "CloudFront Geo Restriction and index.html for Paths"
 image: https://fastly.picsum.photos/id/483/1200/630.jpg?hmac=JZXUWHFxPtwnPWfMU_Zvehy5wGP3ozlrotebH9l5H9A
-description: "An extension of hosting a static website with Amazon S3 and CloudFront, covering Geographic restrictions and using a CloudFront Function to rewrite extensionless paths to the corresponding index.html."
+description: "Add CloudFront geographic restrictions and use a CloudFront Function to rewrite extensionless paths to index.html for an S3 static website."
 author: Mark_Mew
 categories: [AWS, CloudFront]
 tags: [AWS, CloudFront, CloudFront Functions, S3, Terraform, Static Website]

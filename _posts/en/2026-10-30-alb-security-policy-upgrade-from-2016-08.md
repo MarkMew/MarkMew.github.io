@@ -1,7 +1,8 @@
 ---
 layout: post
 title: "Is the ALB Default ELBSecurityPolicy-2016-08 Safe? Upgrading Your Security Policy for Audits"
-description: "HTTPS listeners created with the CLI, CloudFormation, or Terraform can default to ELBSecurityPolicy-2016-08, which still allows TLS 1.0/1.1 and CBC ciphers. Here is how to choose, switch, and verify a newer ALB security policy."
+seo_title: "Is ALB ELBSecurityPolicy-2016-08 Safe? Upgrading for Audits"
+description: "ALB HTTPS listeners can default to ELBSecurityPolicy-2016-08, which allows TLS 1.0/1.1. How to choose, switch, and verify a newer policy."
 author: Mark_Mew
 categories: [AWS, ALB]
 tags: [AWS, ALB, ELB, TLS, Security]

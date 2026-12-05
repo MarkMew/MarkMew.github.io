@@ -1,7 +1,8 @@
 ---
 layout: post
 title: "AWS EKS IRSA Tutorial: How Pods Assume IAM Roles via Service Accounts"
-description: "Learn how to configure IRSA in AWS EKS so Pods can assume IAM Roles through Kubernetes Service Accounts and securely access S3 and Secrets Manager without long-lived AWS credentials."
+seo_title: "AWS EKS IRSA: How Pods Assume IAM Roles via Service Accounts"
+description: "Configure IRSA on AWS EKS so Pods assume IAM Roles via Service Accounts and access S3 and Secrets Manager without long-lived credentials."
 author: Mark_Mew
 categories: [K8S]
 tags: [EKS, K8S, IAM]

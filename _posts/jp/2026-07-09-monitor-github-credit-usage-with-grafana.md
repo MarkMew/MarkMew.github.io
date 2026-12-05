@@ -1,6 +1,7 @@
 ---
 layout: post
 title: "GitHub APIでGitHub Copilot Credit使用量を監視し、Grafana Dashboardに連携する"
+seo_title: "GitHub Copilot Credit 使用量を GitHub API と Grafana で監視"
 image: https://fastly.picsum.photos/id/137/1200/630.jpg?hmac=0Du7WYxJIaG3T7HmbntNJYWs9zBTmHs0hIkWpR3azNk
 description: "GitHub Copilot Creditの使用量を全員がGitHub上で直接確認するのは現実的ではありません。この記事では、GitHub APIでデータを取得し、Grafana Dashboardへ連携する方法を紹介します。"
 author: Mark_Mew

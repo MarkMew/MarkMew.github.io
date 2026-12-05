@@ -1,7 +1,8 @@
 ---
 layout: post
 title: "GitLab CI Runner Out of Disk Space: Cleaning Up Docker Images and Volumes"
-description: "A troubleshooting log for a GitLab CI Runner host that ran low on disk space: from df, system logs, and Docker build cache to the Docker images and Runner cache volumes that turned out to matter, plus the differences and risks of docker system prune, docker volume prune, and clear-docker-cache."
+seo_title: "GitLab Runner Out of Disk: Clean Up Docker Images, Volumes"
+description: "A GitLab CI Runner ran out of disk: tracing Docker images and cache volumes, and the risks of docker system prune vs clear-docker-cache."
 author: Mark_Mew
 categories: [CICD, GitLab]
 tags: [GitLab Runner, Docker, CI/CD, Ubuntu, Disk Cleanup]

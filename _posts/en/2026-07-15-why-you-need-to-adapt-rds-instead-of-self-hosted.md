@@ -1,8 +1,9 @@
 ---
 layout: post
 title: "Why You Should Consider Using RDS Instead of Continuing to Self-Host a Database on EC2"
+seo_title: "Why Use RDS Instead of Self-Hosting a Database on EC2"
 image: https://fastly.picsum.photos/id/388/1200/630.jpg?hmac=3X4hBgiMUuCq4LWzGXpRr8aLv-ruGrEdVjJ5GJ_NBWc
-description: "Running a database on EC2 may look flexible, but in practice you must handle capacity, backups, recovery, connections, monitoring, and patching yourself. This article explains why most teams should consider Amazon RDS first, and what limitations to keep in mind when adopting it."
+description: "Self-hosting a database on EC2 means owning backups, recovery, patching, and monitoring. Why most teams should start with Amazon RDS instead."
 author: Mark_Mew
 categories: [AWS, EC2]
 tags: [RDS, Database, AWS]

@@ -1,6 +1,7 @@
 ---
 layout: post
 title: "Why an EC2 Container Cannot Reach Instance Profile Credentials with IMDSv2"
+seo_title: "Why EC2 Containers Can't Get IAM Credentials with IMDSv2"
 
 description: "Diagnose missing instance profile credentials in a container on EC2 by checking IMDSv2 token access and the metadata response hop limit."
 author: Mark_Mew

@@ -1,6 +1,7 @@
 ---
 layout: post
 title: "Pitfalls When Submitting a Sitemap from GitHub Pages to Google Search Console"
+seo_title: "GitHub Pages Sitemap Pitfalls in Google Search Console"
 description: "A personal account of a GitHub Pages sitemap fetch issue and the checks to make in Search Console before changing DNS or a custom domain."
 author: Mark_Mew
 categories: [GitHub]

@@ -1,6 +1,7 @@
 ---
 layout: post
 title: "Root, Intermediate, and Server Certificates: Create and Check a Self-Signed Certificate"
+seo_title: "Root, Intermediate, and Self-Signed Certificates Explained"
 description: "Understand certificate chains, create a self-signed certificate with OpenSSL, check validity dates, and troubleshoot missing intermediate certificates."
 author: Mark_Mew
 categories: [Security]

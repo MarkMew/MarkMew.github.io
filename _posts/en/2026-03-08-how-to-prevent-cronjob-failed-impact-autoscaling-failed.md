@@ -2,7 +2,7 @@
 layout: post
 title: "Investigating CronJob Failures and Delayed EKS Node Scaling"
 
-description: "A failed EKS backup CronJob coincided with delayed node scaling. Review Job failures, pending Pod events, autoscaler logs, and the CronJob manifest before deciding where to fix the problem."
+description: "A failed EKS backup CronJob coincided with slow node scaling. Check Job failures, pending Pod events, and autoscaler logs before fixing."
 author: Mark_Mew
 category: K8S
 tags: [EKS, K8S]

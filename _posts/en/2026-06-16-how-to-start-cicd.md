@@ -1,7 +1,7 @@
 ---
 layout: post
 title: "How Should I Start Introducing CI/CD?"
-description: "A beginner-friendly guide for teams that have not yet adopted CI/CD, starting from version control, automated deployment workflows, environment variables, and target environment permissions."
+description: "A beginner's guide to adopting CI/CD: version control, automated deployment workflows, environment variables, and environment permissions."
 author: Mark_Mew
 categories: [CICD]
 tags: [CICD, DevOps, SRE, Platform Engineering]

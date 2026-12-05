@@ -1,7 +1,7 @@
 ---
 layout: post
 title: "Why Your Scrum Process Is Usually So Inefficient"
-description: "When Scrum feels inefficient, the problem is rarely a lack of meetings. More often, authority, team design, and delivery practices are working against it. This article examines common Scrum anti-patterns found in software organizations."
+description: "When Scrum feels inefficient, the cause is rarely too few meetings. A look at how authority, team design, and delivery practices undermine it."
 author: Mark_Mew
 categories: [Agile]
 tags: [Scrum, Agile]

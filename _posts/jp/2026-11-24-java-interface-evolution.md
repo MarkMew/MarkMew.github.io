@@ -1,7 +1,8 @@
 ---
 layout: post
 title: "Java インターフェースの進化：default・private メソッドから sealed インターフェースと record まで"
-description: "Java 8 から Java 21 までのインターフェースの進化を整理します。default メソッドで公開済み API の後方互換性を保つ仕組み、Java 9 の private メソッドが解決する問題、default メソッドの衝突の解決方法、そして Java 16 の record と Java 17 の sealed インターフェースを Java 21 の switch パターンマッチングと組み合わせる使い方を、Python の dataclass との比較とあわせて紹介します。"
+seo_title: "Java インターフェースの進化：default メソッドから sealed・record まで"
+description: "Java 8 から Java 21 までのインターフェースの進化を整理します。default・private メソッド、default メソッドの衝突の解決、record と sealed インターフェースの使い方を紹介します。"
 author: Mark_Mew
 categories: [Java]
 tags: [Java, Interface, Record, Sealed, Pattern Matching, Python]

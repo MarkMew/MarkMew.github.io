@@ -1,7 +1,8 @@
 ---
 layout: post
 title: "Fixing 7 Common Web Scanner Findings with ALB Settings, Without Touching Your Backend"
-description: "How to address seven common scanner findings (HTTP Request Smuggling, invalid headers, weak cipher suites, HSTS, X-Content-Type-Options, X-Frame-Options, and CSP) using ALB attributes, listener attributes, and security policies, with AWS CLI, Terraform, and verification steps."
+seo_title: "Fix 7 Web Scanner Findings with ALB, No Backend Changes"
+description: "Fix 7 common scanner findings, from request smuggling and weak ciphers to HSTS and CSP, with ALB attributes and security policies."
 author: Mark_Mew
 categories: [AWS, ALB]
 tags: [AWS, ALB, Security, HTTP, TLS, Terraform]

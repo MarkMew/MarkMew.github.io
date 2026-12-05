@@ -1,7 +1,8 @@
 ---
 layout: post
 title: "Java Date and Time Guide: Date, Calendar, and java.time Explained"
-description: "A practical guide to handling date and time in Java, from the legacy Date, Calendar, and SimpleDateFormat APIs to Java 8 java.time, Instant, LocalDate, and ZonedDateTime."
+seo_title: "Java Date and Time: Date, Calendar, and java.time Explained"
+description: "Handle date and time in Java, from legacy Date, Calendar, and SimpleDateFormat to java.time's Instant, LocalDate, and ZonedDateTime."
 author: Mark_Mew
 categories: [Java]
 tags: [Java]

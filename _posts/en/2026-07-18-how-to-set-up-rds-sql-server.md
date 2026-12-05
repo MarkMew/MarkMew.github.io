@@ -1,6 +1,7 @@
 ---
 layout: post
 title: "AWS SQL Server Setup Tutorial: A Complete Walkthrough from Creation to Connection"
+seo_title: "AWS RDS SQL Server Setup: From Creation to Connection"
 image: https://fastly.picsum.photos/id/210/1200/630.jpg?hmac=U8wtlsOPi38zUOhUIWdeBtlklDDrIKanqey3u6CXoco
 description: "Walk through creating RDS for SQL Server on AWS, including subnet groups, parameter groups, option groups, storage, connectivity, backups, and Terraform."
 author: Mark_Mew

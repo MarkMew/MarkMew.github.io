@@ -1,6 +1,7 @@
 ---
 layout: post
 title: "ALB のデフォルト ELBSecurityPolicy-2016-08 は危険？監査に対応するセキュリティポリシーの見直し方"
+seo_title: "ALB の ELBSecurityPolicy-2016-08 は危険？監査向けの見直し方"
 description: "AWS CLI、CloudFormation、Terraform で作成した ALB の HTTPS リスナーは ELBSecurityPolicy-2016-08 のままの場合があり、TLS 1.0/1.1 や CBC 暗号スイートを許可します。新しいセキュリティポリシーの選び方、切り替え方、確認方法を整理します。"
 author: Mark_Mew
 categories: [AWS, ALB]

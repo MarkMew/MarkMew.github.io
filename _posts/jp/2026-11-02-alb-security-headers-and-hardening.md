@@ -1,7 +1,7 @@
 ---
 layout: post
 title: "バックエンドを変更せずに、ALB の設定で脆弱性スキャンの指摘 7 項目に対処する"
-description: "HTTP Request Smuggling、無効なヘッダー、弱い暗号スイート、HSTS、X-Content-Type-Options、X-Frame-Options、CSP という 7 つの代表的なスキャン指摘について、ALB の属性、リスナー属性、セキュリティポリシーでどこまで対処できるかを、AWS CLI、Terraform、確認方法とあわせて整理します。"
+description: "HTTP Request Smuggling、弱い暗号スイート、HSTS、CSP など 7 つの代表的なスキャン指摘に、ALB の属性とセキュリティポリシーでどう対処するかを AWS CLI・Terraform の例とともに整理します。"
 author: Mark_Mew
 categories: [AWS, ALB]
 tags: [AWS, ALB, Security, HTTP, TLS, Terraform]

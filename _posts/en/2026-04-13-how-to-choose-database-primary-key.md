@@ -1,7 +1,8 @@
 ---
 layout: post
 title: "How to Choose a Primary Key: Auto Increment vs UUID vs Natural Keys"
-description: "Should a database primary key use auto increment, UUID, or a natural key? This article compares the trade-offs from performance, security, and scalability perspectives."
+seo_title: "Choosing a Primary Key: Auto Increment vs UUID vs Natural"
+description: "Auto increment, UUID, or natural key? Compare database primary key options by performance, security, and scalability to pick the right one."
 author: Mark_Mew
 categories: [database]
 tags: [primary key, uuid, Database]

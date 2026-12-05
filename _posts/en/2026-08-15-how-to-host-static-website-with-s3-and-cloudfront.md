@@ -2,7 +2,7 @@
 layout: post
 title: "How to Host a Static Website with Amazon S3 and CloudFront"
 image: https://fastly.picsum.photos/id/744/1200/630.jpg?hmac=kS4Oj4MhjZO_5wgBsLvMbWCz1I98gS21Ftba3BcV2c8
-description: "Learn how to host a secure static website with Amazon S3 and Amazon CloudFront, including Origin Access Control, a private bucket, HTTPS, custom domains, cache invalidation, and Terraform."
+description: "Host a secure static website with Amazon S3 and CloudFront: Origin Access Control, private bucket, HTTPS, custom domain, and Terraform."
 author: Mark_Mew
 categories: [AWS, S3, CloudFront]
 tags: [AWS, S3, CloudFront, Terraform, Static Website]

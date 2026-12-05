@@ -1,6 +1,7 @@
 ---
 layout: post
 title: "IAM ポリシーで S3 の特定フォルダだけにアクセスを制限する：s3:prefix と s3:delimiter の設定方法"
+seo_title: "IAM ポリシーで S3 の特定フォルダへのアクセスを制限する方法"
 description: "IAM ポリシーで S3 バケット内の特定フォルダだけにアクセスを制限する方法を紹介します。s3:prefix、s3:delimiter、Null 条件の書き方と、よくある間違った例を比較し、WinSCP や S3 Browser などのクライアントでも正しく閲覧できるようにします。"
 author: Mark_Mew
 categories: [AWS, S3]

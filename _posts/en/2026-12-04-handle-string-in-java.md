@@ -1,7 +1,7 @@
 ---
 layout: post
 title: "String Handling in Java"
-description: "A walkthrough of common string handling in Java: string comparison, null-safe operations, blank checks, and everyday string utilities, comparing the older StringUtils approach with modern JDK built-in methods."
+description: "Common Java string handling: comparison, null-safe operations, and blank checks, comparing StringUtils with modern JDK built-in methods."
 author: Mark_Mew
 categories: [Java]
 tags: [Java, String, StringUtils, Apache Commons Lang]

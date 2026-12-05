@@ -10,6 +10,16 @@ site:
   description: Notes and practical guides on AWS, Kubernetes, CI/CD, and cloud infrastructure.
   about_description: My interest in web development and cloud technology began with web courses at university.
 
+# Meta descriptions for pages without their own description
+seo_descriptions:
+  archives: "Browse every Cloud Magician post by date, newest first: hands-on notes and step-by-step guides on AWS, Kubernetes, CI/CD, and Linux."
+  categories: "Browse Cloud Magician posts by category, including AWS, EKS, S3, RDS, CI/CD, security, Java, and observability, to find related guides fast."
+  tags: "Browse Cloud Magician posts by tag, from IAM, Terraform, and Docker to Kubernetes and CVEs, and find every guide on the same topic in one place."
+  category: "All Cloud Magician posts in the {name} category, sorted by date: hands-on notes, troubleshooting logs, and step-by-step guides on this topic."
+  tag: "All Cloud Magician posts tagged {name}: hands-on notes, troubleshooting logs, and step-by-step guides on this topic, collected in one place."
+  page: "Page {n} of all posts | "
+  not_found: "The page you're looking for may have moved or been removed. Go back to the Cloud Magician home page or search for AWS, Kubernetes, and CI/CD guides."
+
 layout:
   post: Post
   category: Category

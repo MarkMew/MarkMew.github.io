@@ -1,7 +1,8 @@
 ---
 layout: post
 title: "How to Reset a Jenkins Build Number: Clear Build History and Set the Next Build Number"
-description: "Learn how to clear a Jenkins job's build history and reset its next build number through the Script Console, including the risks and limitations to review first."
+seo_title: "Reset a Jenkins Build Number and Clear Build History"
+description: "Clear a Jenkins job's build history and reset its next build number from the Script Console, plus the risks and limits to review first."
 author: Mark_Mew
 category: [CICD, Jenkins]
 tags: [CICD, Jenkins]

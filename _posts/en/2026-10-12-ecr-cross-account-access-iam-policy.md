@@ -2,7 +2,7 @@
 layout: post
 title: "Amazon ECR Cross-Account Access: Repository and IAM Policies"
 image: https://fastly.picsum.photos/id/776/1200/630.jpg?hmac=Lb8y0-sLk2uqC_rjc_vHCUEnR1NLKPZjFgwq2FtfAoQ
-description: "Grant a specific IAM role in another AWS account pull access to a private ECR repository with repository and IAM policies. Includes AWS CLI and Docker verification and troubleshooting."
+description: "Let an IAM role in another AWS account pull from a private ECR repository using repository and IAM policies, with CLI and Docker checks."
 author: Mark_Mew
 categories: [AWS, ECR]
 tags: [AWS, ECR, IAM]
