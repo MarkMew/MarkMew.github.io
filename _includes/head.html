@@ -171,6 +171,9 @@
     and append the site name only when the result still fits.
   {%- endcomment -%}
   {%- assign document_title = localized_title -%}
+  {%- if page.layout == 'home' and localized_site.home_title -%}
+    {%- assign document_title = localized_site.home_title -%}
+  {%- endif -%}
   {%- unless page.layout == 'home' -%}
     {%- assign document_title = page.seo_title | default: localized_page_title -%}
     {%- capture branded_title -%}{{ document_title }} | {{ localized_title }}{%- endcapture -%}
@@ -179,6 +182,46 @@
     {%- endif -%}
   {%- endunless -%}
   <title>{{ document_title }}</title>
+
+  {% if page.layout == 'home' or page.url == '/about/' %}
+    {%- comment -%}
+      Identity for agents and search engines: this is Mark Mew's personal
+      technical blog. jekyll-seo-tag only emits a WebSite block on the home
+      page, which carries no identity type.
+    {%- endcomment -%}
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Person",
+            "@id": "{{ '/#person' | absolute_url }}",
+            "name": {{ site.social.name | jsonify }},
+            "alternateName": {{ localized_title | jsonify }},
+            "url": "{{ '/' | absolute_url }}",
+            "image": "{{ site.avatar | absolute_url }}",
+            "jobTitle": "Cloud Engineer",
+            "description": {{ localized_description | jsonify }},
+            "knowsAbout": ["AWS", "Kubernetes", "DevOps", "CI/CD", "Observability", "Linux", "Terraform"],
+            "sameAs": {{ site.social.links | jsonify }}
+          },
+          {
+            "@type": "Blog",
+            "@id": "{{ '/#blog' | absolute_url }}",
+            "name": {{ localized_title | jsonify }},
+            "url": "{{ seo_path | absolute_url }}",
+            "description": {{ localized_description | jsonify }},
+            "inLanguage": {{ lang | jsonify }},
+            "author": { "@id": "{{ '/#person' | absolute_url }}" },
+            "publisher": { "@id": "{{ '/#person' | absolute_url }}" }
+          }
+        ]
+      }
+    </script>
+  {% endif %}
+
+  <!-- WebMCP: in-page tools for browser agents -->
+  <script defer src="{{ '/assets/js/webmcp.js' | relative_url }}"></script>
 
   {% include_cached favicons.html %}
 

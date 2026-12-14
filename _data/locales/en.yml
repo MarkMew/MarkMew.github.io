@@ -6,6 +6,7 @@ site:
   language_name: English
   language_label: Language
   title: Cloud Magician
+  home_title: "Mark Mew Cloud Magician | AWS, Kubernetes & DevOps Blog"
   tagline: A cloud-focused engineer
   description: Notes and practical guides on AWS, Kubernetes, CI/CD, and cloud infrastructure.
   about_description: My interest in web development and cloud technology began with web courses at university.

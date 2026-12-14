@@ -14,6 +14,25 @@
         "Find the main topics covered by this technical blog",
         "Which articles explain AWS and Kubernetes operations?",
         "Where can I find the site's machine-readable content guide?"
+      ],
+      "trustManifests": [
+        {
+          "contributor": "did:web:www.markmew.com",
+          "identity": "did:web:www.markmew.com",
+          "identityType": "did",
+          "provenance": {
+            "publisher": "Mark Mew",
+            "sourceRepository": "https://github.com/MarkMew/MarkMew.github.io",
+            "website": "https://www.markmew.com/"
+          },
+          "attestations": [
+            {
+              "type": "domain-control",
+              "statement": "Published by the owner of www.markmew.com and served from the same origin.",
+              "evidence": "https://www.markmew.com/.well-known/did.json"
+            }
+          ]
+        }
       ]
     },
     {
@@ -25,6 +44,25 @@
         "Find all pages and posts published on this site",
         "Find the latest articles available on this blog",
         "Which URLs are available for this website?"
+      ],
+      "trustManifests": [
+        {
+          "contributor": "did:web:www.markmew.com",
+          "identity": "did:web:www.markmew.com",
+          "identityType": "did",
+          "provenance": {
+            "publisher": "Mark Mew",
+            "sourceRepository": "https://github.com/MarkMew/MarkMew.github.io",
+            "website": "https://www.markmew.com/"
+          },
+          "attestations": [
+            {
+              "type": "domain-control",
+              "statement": "Published by the owner of www.markmew.com and served from the same origin.",
+              "evidence": "https://www.markmew.com/.well-known/did.json"
+            }
+          ]
+        }
       ]
     },
     {
@@ -36,6 +74,25 @@
         "Find recently published articles from this blog",
         "What are the latest updates on this site?",
         "Subscribe to new posts from 雲端魔法師"
+      ],
+      "trustManifests": [
+        {
+          "contributor": "did:web:www.markmew.com",
+          "identity": "did:web:www.markmew.com",
+          "identityType": "did",
+          "provenance": {
+            "publisher": "Mark Mew",
+            "sourceRepository": "https://github.com/MarkMew/MarkMew.github.io",
+            "website": "https://www.markmew.com/"
+          },
+          "attestations": [
+            {
+              "type": "domain-control",
+              "statement": "Published by the owner of www.markmew.com and served from the same origin.",
+              "evidence": "https://www.markmew.com/.well-known/did.json"
+            }
+          ]
+        }
       ]
     },
     {
@@ -47,6 +104,25 @@
         "What agent skills does this site publish?",
         "Find reusable research skills for AWS and Kubernetes topics",
         "How should an agent research this technical blog's content?"
+      ],
+      "trustManifests": [
+        {
+          "contributor": "did:web:www.markmew.com",
+          "identity": "did:web:www.markmew.com",
+          "identityType": "did",
+          "provenance": {
+            "publisher": "Mark Mew",
+            "sourceRepository": "https://github.com/MarkMew/MarkMew.github.io",
+            "website": "https://www.markmew.com/"
+          },
+          "attestations": [
+            {
+              "type": "domain-control",
+              "statement": "Published by the owner of www.markmew.com and served from the same origin.",
+              "evidence": "https://www.markmew.com/.well-known/did.json"
+            }
+          ]
+        }
       ]
     }
   ]

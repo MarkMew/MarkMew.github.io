@@ -4,6 +4,12 @@
 /.well-known/ai-catalog.json
   Access-Control-Allow-Origin: *
   Content-Type: application/json
+/.well-known/ard.json
+  Access-Control-Allow-Origin: *
+  Content-Type: application/json
+/.well-known/did.json
+  Access-Control-Allow-Origin: *
+  Content-Type: application/did+json
 /.well-known/agent-skills/index.json
   Access-Control-Allow-Origin: *
   Content-Type: application/json

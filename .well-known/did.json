@@ -1,0 +1,21 @@
+{
+  "@context": ["https://www.w3.org/ns/did/v1"],
+  "id": "did:web:www.markmew.com",
+  "alsoKnownAs": [
+    "https://www.markmew.com/",
+    "https://github.com/MarkMew",
+    "https://twitter.com/pc088538"
+  ],
+  "service": [
+    {
+      "id": "did:web:www.markmew.com#website",
+      "type": "LinkedDomains",
+      "serviceEndpoint": "https://www.markmew.com/"
+    },
+    {
+      "id": "did:web:www.markmew.com#ai-catalog",
+      "type": "AICatalog",
+      "serviceEndpoint": "https://www.markmew.com/.well-known/ai-catalog.json"
+    }
+  ]
+}
