@@ -3,3 +3,4 @@ Content-Signal: ai-train=no, search=yes, ai-input=yes
 Disallow: /norobots/
 
 Sitemap: https://www.markmew.com/sitemap.xml
+Schemamap: https://www.markmew.com/schemamap.xml

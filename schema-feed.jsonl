@@ -1,0 +1,15 @@
+---
+layout: null
+sitemap: false
+---
+{%- comment -%}
+  Schema Feed (JSON Lines): one schema.org object per line, listed from
+  schemamap.xml. Keep every object on a single line.
+{%- endcomment -%}
+{%- assign person_id = '/#person' | absolute_url -%}
+{"@context":"https://schema.org","@type":"Person","@id":"{{ person_id }}","name":{{ site.social.name | jsonify }},"url":"{{ '/' | absolute_url }}","image":"{{ site.avatar | absolute_url }}","jobTitle":"Cloud Engineer","sameAs":{{ site.social.links | jsonify }}}
+{"@context":"https://schema.org","@type":"Blog","@id":"{{ '/#blog' | absolute_url }}","name":{{ site.title | jsonify }},"url":"{{ '/' | absolute_url }}","description":{{ site.description | jsonify }},"inLanguage":["zh-TW","en","ja"],"author":{"@id":"{{ person_id }}"},"publisher":{"@id":"{{ person_id }}"}}
+{% for post in site.posts -%}
+{%- assign modified = post.last_modified_at | default: post.date -%}
+{"@context":"https://schema.org","@type":"BlogPosting","@id":"{{ post.url | absolute_url }}#article","url":"{{ post.url | absolute_url }}","headline":{{ post.title | jsonify }},"description":{{ post.description | default: post.excerpt | strip_html | strip_newlines | strip | truncate: 300 | jsonify }},"inLanguage":{{ post.lang | default: site.lang | jsonify }},"datePublished":"{{ post.date | date_to_xmlschema }}","dateModified":"{{ modified | date_to_xmlschema }}","keywords":{{ post.tags | jsonify }},"articleSection":{{ post.categories | jsonify }},"author":{"@id":"{{ person_id }}"},"publisher":{"@id":"{{ person_id }}"},"isPartOf":{"@id":"{{ '/#blog' | absolute_url }}"}}
+{% endfor -%}

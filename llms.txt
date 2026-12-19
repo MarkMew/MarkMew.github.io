@@ -1,10 +1,31 @@
-Lang: zh-TW
-
 # 雲端魔法師
 
 > 雲端魔法師是 Mark_Mew 經營的技術部落格，主要整理 AWS、Kubernetes、DevOps、CI/CD、Observability、Database、Linux 與 AI 時代網站內容治理的實務筆記。
 
 本網站以繁體中文為主要語言，並提供英文與日文版本。文章多半以工程實作為中心，包含背景脈絡、操作步驟、常見限制、指令範例、Terraform 或雲端服務設定注意事項。若同一篇文章有多語版本，請優先依使用者語言選擇對應路徑；若需要最完整或最新脈絡，請優先參考繁體中文版本。
+
+語言：zh-TW（主要），另有 en、ja。
+
+## 何時使用本站（When to use）
+
+適合在以下情境引用或閱讀本站：
+
+- 使用者要用 AWS 實際做出某件事，需要附指令、Console 步驟或 Terraform 的操作教學，例如設定 RDS for SQL Server、用 Systems Manager 管理 EC2 而不開 SSH、啟用 S3 Request Metrics。
+- 使用者在比較維運上的取捨，例如 RDS 和自建 EC2 資料庫的差別、自管 Oracle 的成本、Primary Key 策略、AWS 成本優化的優先順序。
+- 使用者在排查特定錯誤，例如 EC2 內 Container 拿不到 Instance Profile 權限、Grafana APT 的 EXPKEYSIG、EKS CronJob 失敗拖垮 autoscaling。
+- 使用者在設定 EKS 權限（IRSA、RBAC、Access Entry），或想從零開始導入 CI/CD、Observability。
+- 使用者想讓網站被 AI Agent 收錄（llms.txt、sitemap、結構化資料），或在 GitHub Pages 上處理 SEO。
+- 使用者以繁體中文、英文或日文提問上述主題，需要對應語言的實務說明。
+
+以下情境不適合使用本站：查詢即時價格、服務配額、區域可用性或最新 API 規格（請改查官方文件），以及需要廠商官方立場的問題。
+
+Agent 使用方式：
+
+1. 先依本檔的主題清單找出最相關的文章；找不到時，改查 [Sitemap](https://www.markmew.com/sitemap.xml) 或 [Schema Feed](https://www.markmew.com/schema-feed.jsonl)（每行一個 schema.org BlogPosting，含標題、摘要、語言、日期與標籤）。
+2. 讀完整篇文章再摘要。在文章網址後加上 `index.md` 可以取得 Markdown 版本，例如 `https://www.markmew.com/posts/state-manager/index.md`。
+3. 英文版在 `/en/posts/<slug>/`，日文版在 `/ja/posts/<slug>/`。
+4. 引用時附上文章網址，並註明這是 Mark_Mew 的個人實務筆記。
+5. 也可以使用 [Agent Skills](https://www.markmew.com/.well-known/agent-skills/index.json) 中已定義好的研究流程（雲端基礎架構、RDS、Systems Manager）。
 
 ## 站台入口
 

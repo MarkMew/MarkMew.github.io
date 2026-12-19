@@ -104,7 +104,7 @@ avatar: /assets/img/avatar.png
 
 # The URL of the site-wide social preview image used in SEO `og:image` meta tag.
 # It can be overridden by a customized `page.image` in front matter.
-social_preview_image: # string, local or CORS resources
+social_preview_image: /assets/img/avatar.png # string, local or CORS resources
 
 # boolean type, the global switch for TOC in posts.
 toc: true
@@ -183,6 +183,8 @@ parallel_localization: false
 exclude_from_localization:
   - assets
   - sitemap.xml
+  - schemamap.xml
+  - schema-feed.jsonl
   - robots.txt
   - 07c696f22d3b46a48f6cf8c0cffe8371.txt
   - feed.xml
@@ -243,6 +245,7 @@ exclude:
   - "*.gemspec"
   - docs
   - tools
+  - skills
   - README.md
   - LICENSE
   - purgecss.js

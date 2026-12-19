@@ -16,3 +16,9 @@
 /.well-known/agent-skills/*/SKILL.md
   Access-Control-Allow-Origin: *
   Content-Type: text/markdown
+/schema-feed.jsonl
+  Access-Control-Allow-Origin: *
+  Content-Type: application/jsonl; charset=utf-8
+/schemamap.xml
+  Access-Control-Allow-Origin: *
+  Content-Type: application/xml
