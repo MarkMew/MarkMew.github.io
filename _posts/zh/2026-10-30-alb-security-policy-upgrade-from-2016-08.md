@@ -9,9 +9,12 @@ tags: [AWS, ALB, ELB, TLS, Security]
 keywords: [ALB security policy, ELBSecurityPolicy-2016-08, ELBSecurityPolicy-TLS13-1-2-Res-2021-06, ALB 停用 TLS 1.0, ALB 啟用 TLS 1.3, ALB TLS 合規, ALB Post-Quantum TLS]
 lang: zh-TW
 date: 2026-10-30
+last_modified_at: 2026-12-19
 ---
 
-在使用的 AWS ALB 的時候，如果是 AWS CLI 或 IaC 建立時，預設的 Policy 通常為 ELBSecurityPolicy-2016-08，這個預設 Policy 不安全嗎？其實沒有，這個 Policy 支援 TLS 1.0、TLS 1.1、TLS 1.2，是一個支援度相當好的 Policy，**不過 ALB 的 `ELBSecurityPolicy-2016-08` 在今天的稽核與弱點掃描中，通常會被標記為不合規。** 它仍允許 TLS 1.0、TLS 1.1，也包含 CBC 模式與不具 Forward Secrecy 的 RSA 金鑰交換套件。多數情況下，建議改用 `ELBSecurityPolicy-TLS13-1-2-Res-2021-06`（TLS 1.3 + 1.2，且只保留 AEAD 加密套件）；若要走 AWS 最新建議，則是 `ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09`。[AWS：ALB 的 Security Policy](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/describe-ssl-policies.html)
+**ALB 的 `ELBSecurityPolicy-2016-08` 本身不是漏洞，但在今天的稽核與弱點掃描中，通常會被標記為不合規。** 它仍允許 TLS 1.0、TLS 1.1，也包含 CBC 模式與不具 Forward Secrecy 的 RSA 金鑰交換套件。多數情況下，建議改用 `ELBSecurityPolicy-TLS13-1-2-Res-2021-06`（TLS 1.3 + 1.2，且只保留 AEAD 加密套件）；若要走 AWS 最新建議，則是 `ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09`。[AWS：ALB 的 Security Policy](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/describe-ssl-policies.html)
+
+這個 Policy 支援 TLS 1.0 到 TLS 1.2，相容性相當好，這也是它長年作為預設值的原因；問題在於稽核標準已經不再接受這些舊協定與加密套件。
 
 要注意的是，**預設值取決於建立方式**：在 Console 建立 HTTPS Listener，預設是 `ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09`；用 AWS CLI、CloudFormation、CDK 等方式沒指定時，預設仍是 `ELBSecurityPolicy-2016-08`。所以舊環境或 IaC 建出來的 ALB，很可能還停在舊的政策。
 

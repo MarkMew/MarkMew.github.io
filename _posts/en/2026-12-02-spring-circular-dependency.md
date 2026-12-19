@@ -10,9 +10,12 @@ keywords: [Java, Spring, Spring circular dependency, three-level cache, singleto
 lang: en
 date: 2026-12-02
 mermaid: true
+last_modified_at: 2026-12-19
 ---
 
-Circular dependencies are a common Spring interview topic, and a pitfall that is easy to hit in real projects. This post starts from the "why" and explains how Spring uses a three-level cache to resolve them, which cases it cannot resolve, and how to handle them in practice.
+**Spring can resolve circular dependencies because it splits bean creation into two steps, instantiation and property population, and exposes a reference to the half-built object through its three-level cache as soon as the object is constructed, so another bean can use it early.** This only works for singleton beans with setter or field injection. Constructor injection and prototype scope cannot be resolved, and since Spring Boot 2.6 the default `spring.main.allow-circular-references=false` makes the application fail even when the cache could resolve the cycle. The third level holds an `ObjectFactory` so that, when AOP proxies are involved, the early reference and the bean finally stored in the container are the same proxy. In practice, the best fix is to refactor the cycle away rather than rely on the framework to tolerate it.
+
+Circular dependencies are a common Spring interview topic, and a pitfall that is easy to hit in real projects. The sections below start from the "why" and cover how the three-level cache works, the cases it cannot resolve, and the practical fixes in recommended order.
 
 ## 1. What Is a Circular Dependency
 

@@ -9,11 +9,12 @@ tags: [AWS, ALB, ELB, TLS, Security]
 keywords: [ALB security policy, ELBSecurityPolicy-2016-08, ELBSecurityPolicy-TLS13-1-2-Res-2021-06, ALB disable TLS 1.0, ALB enable TLS 1.3, ALB TLS compliance, ALB post-quantum TLS]
 lang: en
 date: 2026-10-30
+last_modified_at: 2026-12-19
 ---
 
-**Is `ELBSecurityPolicy-2016-08` unsafe? Not outright, but it will likely fail an audit.** If you create an ALB HTTPS listener with the AWS CLI, CloudFormation, CDK, or Terraform and don't set a policy, this is what you get. It accepts TLS 1.0, TLS 1.1, and TLS 1.2, which makes it very compatible, but it also allows CBC cipher suites and RSA key exchange without Forward Secrecy. Vulnerability scanners and compliance checks flag all of that today.
+**`ELBSecurityPolicy-2016-08` is not a vulnerability in itself, but today's audits and vulnerability scans usually flag it as non-compliant.** It still allows TLS 1.0 and TLS 1.1, along with CBC cipher suites and RSA key exchange without Forward Secrecy. For most workloads, switch to `ELBSecurityPolicy-TLS13-1-2-Res-2021-06` (TLS 1.3 and 1.2, AEAD ciphers only). If you want to follow AWS's current recommendation, use `ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09`. See [Security policies for your Application Load Balancer](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/describe-ssl-policies.html).
 
-For most workloads, switch to `ELBSecurityPolicy-TLS13-1-2-Res-2021-06` (TLS 1.3 and 1.2, AEAD ciphers only). If you want to follow AWS's current recommendation, use `ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09`. See [Security policies for your Application Load Balancer](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/describe-ssl-policies.html).
+The policy supports TLS 1.0 through TLS 1.2, which makes it very compatible, and that is why it stayed the default for so long. The problem is that audit standards no longer accept those older protocols and cipher suites. If you create an ALB HTTPS listener with the AWS CLI, CloudFormation, CDK, or Terraform and don't set a policy, this is what you get.
 
 The default depends on how the listener was created. In the console it is `ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09`. With the CLI, CloudFormation, or CDK and no explicit policy, it is still `ELBSecurityPolicy-2016-08`. So the ALBs worth checking are the older ones and anything built from IaC.
 

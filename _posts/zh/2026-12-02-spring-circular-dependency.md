@@ -9,9 +9,12 @@ keywords: [Java, Spring, Spring circular dependency, 三級快取, singletonFact
 lang: zh-TW
 date: 2026-12-02
 mermaid: true
+last_modified_at: 2026-12-19
 ---
 
-循環依賴是 Spring 面試的常客，也是實務上很容易踩到的坑。這篇文章會從「為什麼」出發，講清楚 Spring 怎麼用三級快取解決它、哪些情況解決不了，以及實務上該怎麼處理。
+**Spring 能解決循環依賴，是因為它把 Bean 的「實例化」和「屬性填充」拆成兩步，物件一 `new` 出來就先透過三級快取曝光半成品的參考，讓另一個 Bean 可以先拿去用。** 這只對 singleton 的 setter 或欄位注入有效；建構子注入和 prototype scope 解決不了，而 Spring Boot 2.6 以後預設 `spring.main.allow-circular-references=false`，即使能解也會直接報錯。第三級快取放的是 `ObjectFactory`，目的是在 AOP 代理時，確保提早拿到的參考和最終放進容器的是同一個代理物件。實務上最好的處理方式是重構拆掉循環，而不是依賴框架容忍。
+
+循環依賴是 Spring 面試的常客，也是實務上很容易踩到的坑。以下從「為什麼」出發，依序說明三級快取的運作方式、解決不了的情況，以及實務上依推薦順序的處理方法。
 
 ## 一、什麼是循環依賴
 

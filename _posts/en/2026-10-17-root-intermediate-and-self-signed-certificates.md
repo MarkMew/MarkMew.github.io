@@ -9,9 +9,12 @@ tags: [TLS, HTTPS, OpenSSL, Certificate]
 keywords: [root certificate, intermediate certificate, server certificate, self-signed certificate, OpenSSL, certificate chain]
 lang: en
 date: 2026-10-17
+last_modified_at: 2026-12-19
 ---
 
-When a browser connects to an HTTPS website, the server presents a certificate so the browser can verify the site's identity. This usually involves a root certificate, an intermediate certificate, and a server certificate. This article explains how they relate, then shows how to create a self-signed certificate, inspect it, and troubleshoot certificate chain problems with OpenSSL.
+**Root, intermediate, and server certificates form a chain of trust: the client trusts the root certificate, the root signs the intermediate certificate, and the intermediate signs the server certificate the website actually uses.** The server must send its server certificate and the intermediate certificate; the root comes from the client's own trust store. If the server leaves out the intermediate, some clients cannot link the server certificate back to a trusted root and fail with errors such as `unable to get local issuer certificate`. A self-signed certificate you generate yourself is fine for local testing, but clients must trust it explicitly first, or they will still show a warning.
+
+When a browser connects to an HTTPS website, the server presents a certificate so the browser can verify the site's identity. This article explains how the three certificates relate, then shows how to create a self-signed certificate with OpenSSL, check its validity period with `openssl x509 -dates` and `-checkend`, and troubleshoot certificate chain problems with `openssl verify` and `s_client`.
 
 ## Root, intermediate, and server certificates
 

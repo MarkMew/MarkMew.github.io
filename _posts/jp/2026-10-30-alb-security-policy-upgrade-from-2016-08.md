@@ -9,11 +9,12 @@ tags: [AWS, ALB, ELB, TLS, Security]
 keywords: [ALB セキュリティポリシー, ELBSecurityPolicy-2016-08, ELBSecurityPolicy-TLS13-1-2-Res-2021-06, ALB TLS 1.0 無効化, ALB TLS 1.3 有効化, ALB TLS 監査, ALB Post-Quantum TLS]
 lang: ja
 date: 2026-10-30
+last_modified_at: 2026-12-19
 ---
 
-**`ELBSecurityPolicy-2016-08` は危険なのでしょうか。一概にそうとは言えませんが、今の監査では指摘される可能性が高いポリシーです。** AWS CLI、CloudFormation、CDK、Terraform などで ALB の HTTPS リスナーを作成し、ポリシーを指定しなかった場合、このポリシーが適用されます。TLS 1.0、1.1、1.2 に対応しているため互換性は高いものの、CBC 暗号スイートや Forward Secrecy を持たない RSA 鍵交換も許可しており、脆弱性スキャンやコンプライアンスチェックで指摘の対象になります。
+**ALB の `ELBSecurityPolicy-2016-08` 自体は脆弱性ではありませんが、今の監査や脆弱性スキャンでは非準拠として指摘されることがほとんどです。** TLS 1.0、TLS 1.1 を許可しているうえ、CBC 暗号スイートや Forward Secrecy を持たない RSA 鍵交換も含まれているためです。多くの場合は `ELBSecurityPolicy-TLS13-1-2-Res-2021-06`（TLS 1.3 と 1.2、AEAD 暗号スイートのみ）への変更が適切で、AWS の最新の推奨に合わせるなら `ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09` を選びます。[Application Load Balancer のセキュリティポリシー（AWS）](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/describe-ssl-policies.html)
 
-多くの場合は `ELBSecurityPolicy-TLS13-1-2-Res-2021-06`（TLS 1.3 と 1.2、AEAD 暗号スイートのみ）への変更が適切です。AWS の最新の推奨に合わせるなら `ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09` を選びます。[Application Load Balancer のセキュリティポリシー（AWS）](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/describe-ssl-policies.html)
+このポリシーは TLS 1.0 から TLS 1.2 まで対応していて互換性が高く、長年デフォルト値として使われてきました。問題は、監査基準がこうした古いプロトコルや暗号スイートをもう受け入れていないことです。
 
 なお、デフォルト値はリスナーの作成方法によって異なります。コンソールでは `ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09` ですが、CLI、CloudFormation、CDK などでポリシーを指定しない場合は、今でも `ELBSecurityPolicy-2016-08` です。確認が必要なのは、以前から運用している ALB と、IaC で作成した ALB です。
 
