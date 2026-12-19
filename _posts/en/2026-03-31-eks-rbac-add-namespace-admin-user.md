@@ -1,15 +1,19 @@
 ---
 layout: post
 title: "AWS EKS RBAC Guide: Add a Namespace Admin User"
-description: "Add a namespace admin user in AWS EKS with IAM policies, EKS Access Entries, Roles, RoleBindings, ClusterRoles, and ClusterRoleBindings."
+description: "Add a namespace admin user in AWS EKS with IAM policies, EKS Access Entries, Roles, RoleBindings, and ClusterRoles, and compare it with the EKS access policy approach."
+author: Mark_Mew
 date: 2026-03-31
+last_modified_at: 2026-12-19
 categories: [K8S]
 tags: [EKS, K8S, RBAC, IAM]
-keywords: [AWS EKS RBAC, EKS namespace admin, Kubernetes RBAC, EKS Access Entry, IAM User, RoleBinding, ClusterRoleBinding]
+keywords: [AWS EKS RBAC, EKS namespace admin, Kubernetes RBAC, EKS Access Entry, EKS access policy, AmazonEKSAdminPolicy, IAM User, RoleBinding, ClusterRoleBinding]
 lang: en
 ---
 
-When managing Kubernetes, you may occasionally need to create accounts for other users to co-manage the cluster. When you need to grant full admin access within a specific namespace, you need to configure not only a `Role` but also a `ClusterRole` for minimum cluster-level permissions.
+**To let an IAM user manage only one namespace in EKS, you need three things: an EKS Access Entry that maps the IAM identity to a Kubernetes user or group, a Role and RoleBinding in that namespace that grant full access, and a ClusterRole that adds read-only cluster-level permissions such as listing nodes and namespaces.** A Role alone is not enough, because many `kubectl` operations query cluster-scoped resources. [Amazon EKS access entries documentation](https://docs.aws.amazon.com/eks/latest/userguide/access-entries.html)
+
+If you do not need fine-grained custom permissions, you can instead associate the AWS-managed `AmazonEKSAdminPolicy` with the access entry at namespace scope and skip writing RBAC YAML entirely. See [the alternative at the end of this post](#alternative-use-an-eks-access-policy).
 
 This post uses the `demo` namespace as an example and walks through the full setup from IAM to RBAC.
 
@@ -56,6 +60,16 @@ AWS EKS currently supports two ways to map IAM identities to K8S RBAC:
 - **aws-auth ConfigMap** (legacy approach, still supported)
 
 ### Option 1: Using EKS Access Entry (Recommended)
+
+Access entries require the cluster authentication mode to be `API` or `API_AND_CONFIG_MAP`. If the cluster is still in the legacy `CONFIG_MAP` mode, switch it first:
+
+```bash
+aws eks update-cluster-config \
+  --name {AWS_EKS_CLUSTER_NAME} \
+  --access-config authenticationMode=API_AND_CONFIG_MAP
+```
+
+Then create the access entry:
 
 ```bash
 aws eks create-access-entry \
@@ -197,3 +211,58 @@ Confirm that access to other namespaces is denied (should receive `Forbidden`):
 ```bash
 kubectl get pods -n default
 ```
+
+List every permission the user has in the `demo` namespace:
+
+```bash
+kubectl auth can-i --list -n demo
+```
+
+---
+
+## Alternative: use an EKS access policy
+
+If all you need is "admin of this namespace" and you do not want to pick resources one by one, associate an AWS-managed access policy with the access entry at namespace scope. This replaces steps 3 and 4. [EKS access policies documentation](https://docs.aws.amazon.com/eks/latest/userguide/access-policies.html)
+
+```bash
+aws eks associate-access-policy \
+  --cluster-name {AWS_EKS_CLUSTER_NAME} \
+  --principal-arn arn:aws:iam::{AWS_ACCOUNT_ID}:user/demo-admin \
+  --policy-arn arn:aws:eks::aws:cluster-access-policy/AmazonEKSAdminPolicy \
+  --access-scope type=namespace,namespaces=demo
+```
+
+| | Custom Role / ClusterRole | EKS access policy |
+|---|---|---|
+| Permission granularity | Pick exact resources and verbs | Uses permissions predefined by AWS |
+| Where it is managed | Kubernetes RBAC YAML | EKS API (Console, CLI, Terraform) |
+| Best for | Custom permissions, or RBAC already managed through GitOps | Granting access quickly and managing it centrally on the AWS side |
+
+---
+
+## Conclusion
+
+- To let an IAM user manage a specific namespace, you need an Access Entry (identity mapping), a Role and RoleBinding (namespace permissions), and a ClusterRole (read-only cluster-level permissions).
+- Prefer Access Entries on new clusters. Use the `aws-auth` ConfigMap only for backward compatibility on older clusters.
+- If you do not need custom permissions, `AmazonEKSAdminPolicy` with namespace scope is the simplest option.
+- After setup, verify the permission boundary with `kubectl auth whoami`, `kubectl auth can-i --list`, and a `Forbidden` response from another namespace.
+
+## Common questions
+
+### I created a Role and RoleBinding, so why do some kubectl commands still fail?
+
+A Role can only grant access to resources inside a namespace. Commands such as `kubectl get nodes` and `kubectl get namespaces` query cluster-scoped resources, which must be granted through a ClusterRole and ClusterRoleBinding.
+
+### kubectl returns `You must be logged in to the server (Unauthorized)`. Why?
+
+EKS does not recognize the IAM identity. Check that the access entry's `principal-arn` exactly matches the ARN shown by `aws sts get-caller-identity`, and that the cluster authentication mode allows access entries.
+
+### Can this user grant themselves more permissions?
+
+No. Although the Role allows creating `roles` and `rolebindings`, Kubernetes RBAC prevents users from granting permissions they do not already hold, so the user can only hand out permissions they already have within the `demo` namespace. [Kubernetes RBAC privilege escalation prevention](https://kubernetes.io/docs/reference/access-authn-authz/rbac/#privilege-escalation-prevention-and-bootstrapping)
+
+## References
+
+- [Grant IAM users access to Kubernetes with EKS access entries](https://docs.aws.amazon.com/eks/latest/userguide/access-entries.html)
+- [Associate access policies with access entries](https://docs.aws.amazon.com/eks/latest/userguide/access-policies.html)
+- [Kubernetes RBAC Authorization](https://kubernetes.io/docs/reference/access-authn-authz/rbac/)

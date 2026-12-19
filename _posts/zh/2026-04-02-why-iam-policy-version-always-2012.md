@@ -6,14 +6,18 @@ author: Mark_Mew
 categories: [AWS]
 tags: [AWS, IAM, IAM Policy, Policy Variables]
 keywords: [AWS IAM Policy Version, 2012-10-17, IAM Policy Variables, IAM JSON Policy, AWS Security, IAM Policy 2012-10-17, 為什麼 IAM Policy Version 是 2012-10-17]
+lang: zh-TW
 date: 2026-4-2
+last_modified_at: 2026-12-19
 ---
+
+**IAM Policy 的 `Version` 總是 `2012-10-17`，因為它是 IAM 政策語言（Policy Language）的版本，不是撰寫日期，也不是 AWS API 的版本。** 目前只有兩個合法值：`2012-10-17` 是現行版本，`2008-10-17` 是舊版。新政策一律寫 `2012-10-17`；如果省略不寫，AWS 會用舊版規則解析，`${aws:username}` 這類政策變數就不會生效。[IAM JSON policy elements: Version](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_elements_version.html)
 
 AWS 的使用者，對於 IAM Policy 中常看到 `Version` 欄位是 `2012-10-17` 感到非常熟悉。
 
 ```json
 {
-  "Version":"2012-10-17",		 	 	 
+  "Version": "2012-10-17",
   "Statement": [
     {
       "Effect": "Allow",
@@ -75,15 +79,15 @@ AWS 的使用者，對於 IAM Policy 中常看到 `Version` 欄位是 `2012-10-1
 
 因此，這些「隱形」的 2008 版政策在現有的舊架構中依然大量存在。
 
-而 AWS Console 建立某些資源的存取政策時，系統自動生成的 JSON 模板往往會預設帶入 2008-10-17。這並不是因為它們不支援 2012 版，而是為了與舊有的系統與 API 維持最大相容性：
+而 AWS Console 建立某些資源的存取政策時，系統自動生成的 JSON 模板也可能帶入 2008-10-17。這並不是因為它們不支援 2012 版，而是為了與舊有的系統與 API 維持相容性。常見的例子有：
 
-- SQS 佇列政策 (SQS Queue Policies)：在 SQS 控制台中點擊「編輯政策」時，產生的預設代碼通常還是 2008-10-17。
+- SQS 佇列政策 (SQS Queue Policies)：較早建立的佇列或舊版範本，預設政策常見 2008-10-17。
 
-- SNS 主題政策 (SNS Topic Policies)：與 SQS 類似，SNS 的預設存取權限 JSON 經常顯示 2008 版。
+- SNS 主題政策 (SNS Topic Policies)：SNS 的預設存取權限 JSON 經常顯示 2008 版。
 
 - VPC 端點政策 (VPC Endpoint Policies - 僅限 Gateway 類型)：例如針對 S3 或 DynamoDB 的 Gateway Endpoint，其預設政策語言常標註為 2008。
 
-## 為什麼這些舊 Version「強制」改版？
+## 為什麼這些服務不強制改用 2012 版？
 
 這涉及到底層 API 的設計（例如 SQS 的 SetQueueAttributes API）。
 
@@ -96,6 +100,27 @@ AWS 的使用者，對於 IAM Policy 中常看到 `Version` 欄位是 `2012-10-1
 未來當然有可能推出新版本，但目前沒有官方公告。
 
 如果哪天真的出現新版本，依 AWS 過往做法，舊版本通常仍會保留一段時間，確保既有政策不會立刻失效；只是實務上仍建議優先採用較新的語言版本。
+
+## 結論
+
+- `2012-10-17` 是 IAM 政策語言的版本，跟撰寫日期和各服務的 API 版本都無關。
+- 合法值只有 `2012-10-17` 與 `2008-10-17`，新政策一律寫 `2012-10-17`。
+- 省略 `Version` 會以 2008 版規則解析，政策變數不會生效。
+- 在 SNS、SQS、Gateway Endpoint 的預設政策看到 2008 版是正常的相容性設計；若要使用政策變數，再改成 2012 版即可。
+
+## 常見問題
+
+### 可以把 Version 改成今天的日期嗎？
+
+不行。`Version` 只接受 `2012-10-17` 和 `2008-10-17`，填入其他日期，IAM 會判定政策格式無效而拒絕儲存。
+
+### 把舊政策的 2008-10-17 改成 2012-10-17 會影響權限嗎？
+
+若政策沒有用到 `${...}` 形式的字串，改版後權限判斷不變。若有，舊版會把它當成一般文字，新版會當成變數解析，改版前要確認這是預期的行為。
+
+### 2012-10-17 新增了什麼功能？
+
+最主要的差異是政策變數（Policy Variables），例如 `${aws:username}`、`${aws:PrincipalTag/...}`，讓同一份政策能依呼叫者身分套用不同的資源範圍。
 
 
 ## 參考文件

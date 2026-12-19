@@ -1,15 +1,19 @@
 ---
 layout: post
 title: "AWS EKS RBAC 入門：特定 Namespace に Admin ユーザーを追加する方法"
-description: "AWS EKS で特定 Namespace に Admin ユーザーを追加する方法を解説します。IAM Policy、Access Entry、Role、RoleBinding、ClusterRole までまとめて確認できます。"
+description: "AWS EKS で特定 Namespace に Admin ユーザーを追加する方法を解説します。IAM Policy、Access Entry、Role、RoleBinding、ClusterRole の設定に加え、EKS Access Policy を使う方法も比較します。"
+author: Mark_Mew
 date: 2026-03-31
+last_modified_at: 2026-12-19
 categories: [K8S]
 tags: [EKS, K8S, RBAC, IAM]
-keywords: [AWS EKS RBAC, EKS namespace admin, Kubernetes RBAC, EKS Access Entry, IAM User, RoleBinding, ClusterRoleBinding]
+keywords: [AWS EKS RBAC, EKS namespace admin, EKS Namespace 権限, Kubernetes RBAC, EKS Access Entry, EKS Access Policy, AmazonEKSAdminPolicy, IAM User, RoleBinding, ClusterRoleBinding]
 lang: ja
 ---
 
-Kubernetes を管理していると、他のユーザーに共同管理用のアカウントを作成する必要が出てくることがあります。特定 namespace への最大権限を付与する場合、`Role` だけでなく `ClusterRole` も考慮する必要があります。
+**IAM ユーザーに EKS の特定 Namespace だけを管理させるには、3 つの作業が必要です。EKS Access Entry で IAM の ID を Kubernetes のユーザーまたはグループにマッピングし、その Namespace に Role と RoleBinding を作成してフル操作権限を付与し、さらに ClusterRole でノードや Namespace の一覧取得といった Cluster レベルの読み取り権限を補います。** Role だけでは足りないのは、多くの `kubectl` 操作が Cluster レベルのリソースを参照するためです。[Amazon EKS Access Entry ドキュメント](https://docs.aws.amazon.com/eks/latest/userguide/access-entries.html)
+
+権限を細かくカスタマイズする必要がなければ、AWS 組み込みの `AmazonEKSAdminPolicy` を Namespace スコープで Access Entry に関連付けるだけでもよく、RBAC の YAML を書く必要はありません。手順は記事末尾の[別の方法](#別の方法eks-access-policy-を使う)にまとめています。
 
 この記事では `demo` namespace を例に、IAM から RBAC までの設定フローを一通り説明します。
 
@@ -56,6 +60,16 @@ AWS EKS では IAM ID を K8S RBAC にマッピングする方法が 2 種類あ
 - **aws-auth ConfigMap**（従来の方法・引き続き対応）
 
 ### 方法 1：EKS Access Entry を使う（推薦）
+
+Access Entry を使うには、クラスターの認証モードが `API` または `API_AND_CONFIG_MAP` である必要があります。クラスターが従来の `CONFIG_MAP` モードのままなら、先に切り替えます：
+
+```bash
+aws eks update-cluster-config \
+  --name {AWS_EKS_CLUSTER_NAME} \
+  --access-config authenticationMode=API_AND_CONFIG_MAP
+```
+
+続いて Access Entry を作成します：
 
 ```bash
 aws eks create-access-entry \
@@ -197,3 +211,58 @@ kubectl get pods -n demo
 ```bash
 kubectl get pods -n default
 ```
+
+このユーザーが `demo` namespace で持つ権限をすべて一覧表示します：
+
+```bash
+kubectl auth can-i --list -n demo
+```
+
+---
+
+## 別の方法：EKS Access Policy を使う
+
+「この Namespace の管理者」であればよく、リソースを個別に選ぶ必要がない場合は、AWS 組み込みの Access Policy を Namespace スコープで Access Entry に関連付けることで、ステップ 3 とステップ 4 を置き換えられます。[EKS Access Policy ドキュメント](https://docs.aws.amazon.com/eks/latest/userguide/access-policies.html)
+
+```bash
+aws eks associate-access-policy \
+  --cluster-name {AWS_EKS_CLUSTER_NAME} \
+  --principal-arn arn:aws:iam::{AWS_ACCOUNT_ID}:user/demo-admin \
+  --policy-arn arn:aws:eks::aws:cluster-access-policy/AmazonEKSAdminPolicy \
+  --access-scope type=namespace,namespaces=demo
+```
+
+| 比較 | カスタム Role／ClusterRole | EKS Access Policy |
+|---|---|---|
+| 権限の細かさ | リソースと操作を細かく選べる | AWS 定義済みの権限を使う |
+| 管理場所 | Kubernetes RBAC の YAML | EKS API（Console、CLI、Terraform） |
+| 向いているケース | 権限をカスタマイズしたい、または GitOps で RBAC を管理している | すばやく権限を付与したい、AWS 側で一元管理したい |
+
+---
+
+## まとめ
+
+- IAM ユーザーに特定 Namespace を管理させるには、Access Entry（ID のマッピング）、Role と RoleBinding（Namespace の権限）、ClusterRole（Cluster レベルの読み取り権限）が必要です。
+- 新しいクラスターでは Access Entry を優先し、`aws-auth` ConfigMap は古いクラスターとの互換性維持にのみ使います。
+- 権限をカスタマイズする必要がなければ、`AmazonEKSAdminPolicy` を Namespace スコープで使うのが最も手軽です。
+- 設定後は `kubectl auth whoami`、`kubectl auth can-i --list`、他の Namespace へのアクセスで `Forbidden` になることを確認し、権限の境界を検証しましょう。
+
+## よくある質問
+
+### Role と RoleBinding だけ作成したのに、一部の kubectl コマンドが失敗するのはなぜですか？
+
+Role で許可できるのは Namespace 内のリソースだけです。`kubectl get nodes` や `kubectl get namespaces` は Cluster レベルのリソースを参照するため、ClusterRole と ClusterRoleBinding による許可が必要です。
+
+### kubectl の実行時に `You must be logged in to the server (Unauthorized)` が出ます
+
+EKS がこの IAM の ID を認識していません。Access Entry の `principal-arn` が `aws sts get-caller-identity` で表示される ARN と完全に一致しているか、クラスターの認証モードが Access Entry を許可しているかを確認してください。
+
+### このユーザーは自分自身にさらに権限を追加できますか？
+
+できません。Role で `roles` と `rolebindings` の作成を許可していても、Kubernetes RBAC は自分が持っている以上の権限を付与することを防ぎます。そのため、このユーザーが `demo` namespace 内で割り当てられるのは自分がすでに持っている権限だけです。[Kubernetes RBAC の権限昇格防止](https://kubernetes.io/docs/reference/access-authn-authz/rbac/#privilege-escalation-prevention-and-bootstrapping)
+
+## 参考資料
+
+- [Grant IAM users access to Kubernetes with EKS access entries](https://docs.aws.amazon.com/eks/latest/userguide/access-entries.html)
+- [Associate access policies with access entries](https://docs.aws.amazon.com/eks/latest/userguide/access-policies.html)
+- [Kubernetes RBAC Authorization](https://kubernetes.io/docs/reference/access-authn-authz/rbac/)

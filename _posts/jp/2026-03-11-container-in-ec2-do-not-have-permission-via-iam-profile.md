@@ -1,20 +1,30 @@
 ---
 layout: post
-title: EC2 上のコンテナが IAM Instance Profile Role 経由で必要な権限を取得できない
-description: "EC2 上のコンテナでインスタンスプロファイルの認証情報を取得できない場合に、IMDSv2 のトークン取得とメタデータ応答のホップ制限を確認する。"
+title: "EC2 上のコンテナが IAM ロールの権限を取得できない？IMDSv2 のホップ制限の確認と設定"
+description: "EC2 上のコンテナでインスタンスプロファイルの認証情報を取得できない場合に、IMDSv2 のトークン取得、メタデータエンドポイント、応答のホップ制限を確認し、ホップ制限を引き上げる際のセキュリティ上のトレードオフも解説します。"
 author: Mark_Mew
 category: AWS
 tags: [AWS, EC2]
-date: 2026-3-11
-last_modified_at: 2026-11-05
+keywords: [EC2 コンテナ IAM ロール, IMDSv2 hop limit, HttpPutResponseHopLimit, Docker IAM 権限 取得できない, GitLab Runner IMDSv2, Instance Profile コンテナ, IMDS token request timeout]
 lang: ja
+date: 2026-3-11
+last_modified_at: 2026-12-19
 ---
 
-EC2 上で AWS リソースを操作する場合、
+**EC2 上のコンテナがインスタンスプロファイルの権限を取得できない場合、最もよくある原因は IMDSv2 のホップ制限が 1 になっていることです。** コンテナが Docker bridge を経由して Instance Metadata Service（IMDS）に接続すると、ネットワークのホップが 1 つ増えます。そのため IMDSv2 のトークン応答が途中で破棄され、コンテナには `token request timeout` や `no credentials found` しか見えません。`HttpPutResponseHopLimit` を 2 にすれば解決しますが、これはホスト上のすべてのコンテナがこの EC2 の IAM ロールを使えるようになることも意味します。変更する前に、それが意図した状態かを確認してください。[AWS IMDS 設定ドキュメント](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/configuring-IMDS-existing-instances.html)
 
-ベストプラクティスは IAM Instance Profile Role をアタッチし、最小権限で運用することです。
+私がこの問題に遭遇したのは、EC2 上に GitLab CI Runner（Docker executor）を構築したときでした。ホスト上で直接 AWS CLI を実行すると問題ないのに、同じコマンドを Pipeline のコンテナ内で実行すると権限を取得できませんでした。
 
-EC2 は Instance Metadata Service（IMDS）を通じて、インスタンスプロファイルの一時認証情報を提供します。IMDSv2 が必須の場合、先にトークンを取得してからメタデータをリクエストします。
+## EC2 が IAM ロールの認証情報を提供する仕組み
+
+EC2 上で AWS リソースにアクセスするプログラムを実行する場合、最小権限の IAM ロールをインスタンスに割り当てられます。EC2 は IMDS を通じて一時的な認証情報を提供し、AWS SDK や CLI は自動的にそこから取得します。[IAM roles for Amazon EC2](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/iam-roles-for-amazon-ec2.html)
+
+IMDS には 2 つのバージョンがあります。
+
+- **IMDSv1**：GET リクエストを送るだけでメタデータを取得できます。
+- **IMDSv2**：まず PUT でセッショントークンを取得し、そのトークンを付けてメタデータを問い合わせます。
+
+AWS は IMDSv2 を Required に設定することを推奨しています。アプリケーションの脆弱性（SSRF など）を悪用してインスタンスの認証情報を盗まれるのを防ぐためです。ホスト上では次のように確認できます。
 
 ```bash
 TOKEN=$(curl -fsS -X PUT http://169.254.169.254/latest/api/token \
@@ -23,114 +33,18 @@ curl -fsS -H "X-aws-ec2-metadata-token: $TOKEN" \
   http://169.254.169.254/latest/meta-data/iam/security-credentials/
 ```
 
-正常なら次のように表示されます。
+うまくいけば IAM ロール名が返ってきます。
 
 ```
-<IAM Profile Name>
+<IAM Role Name>
 ```
 
-ただし、IMDSv2 を必須にすると、
-
-EC2 内のコンテナが認証情報を取得できなくなることがあります。
-
-EC2 インスタンス詳細 -> `Actions` -> `Instance settings` -> `Modify instance metadata options`
-
-従来 IMDSv2 は Optional で運用されることが多かったですが、
-
-現在は AWS が Required を推奨しています。
-
-この変更は、アプリケーションの脆弱性悪用による
-
-インスタンス認証情報やメタデータの窃取を防ぐためです。
-
-> EC2 インスタンス内では、以下のローカル URL から多くの情報を取得できます。
-> ```
-> http://169.254.169.254/latest/meta-data/
-> ```
-> 例えば次の情報です。
-> * instance ID
-> * IAM role credentials
-> * security groups
-> * AMI ID
-> * hostname
-> * region
-> これらの情報は、AWS SDK などが IAM の一時認証情報を自動取得する際にも利用されます。
+> `http://169.254.169.254/latest/meta-data/` からは instance ID、Security Group、AMI ID、hostname、region などの情報も取得できます。AWS SDK はこのエンドポイントを使って IAM の一時的な認証情報を自動取得しています。
 {: .prompt-info}
 
-初期の IMDSv1 は、単純なリクエストだけでメタデータを取得できました。
+## 原因 1：ホップ制限が小さすぎる（最も多い）
 
-IMDSv2 ではセッショントークン方式が追加され、
-
-先にトークン取得、その後メタデータ取得、という流れになります。
-
-では、推奨どおり Required にした場合、
-
-Optional に戻す以外に手段はないのでしょうか？
-
-実際には、EC2 上で Docker を動かす場合に他の要因もあります。
-
-1. IMDSv2 はトークン必須だが、利用ツールが IMDSv1 しか対応していない
-
-   IMDSv2 の流れ：
-   1) PUT で token を取得
-   2) token を使って metadata を GET
-   一部の古いツール（または古い SDK）は IMDSv1 のみ対応です。例：
-   - 古い AWS CLI
-   - 古い SDK
-   - 一部の CI イメージ
-   この場合、token が無いため `401 Unauthorized` になります。
-
-2. hop limit の問題
-
-    EC2 metadata には次の設定があります：
-    ```
-    HttpPutResponseHopLimit
-    ```
-    デフォルトは通常：
-    ```
-    1
-    ```
-
-    ただし Docker コンテナから metadata までには、実際には 1 hop 余分に発生します：
-    ```
-    container
-        ↓
-    docker bridge
-        ↓
-    EC2 instance network
-        ↓
-    169.254.169.254
-    ```
-
-    そのため hop=1 だと token 応答がコンテナに戻れません。
-
-    結果として、次のようなエラーになります：
-    ```
-    IMDSv2 token request timeout
-    ```
-
-    これは CI Runner で非常によくある原因です。
-
-    対策は hop limit を上げることです。
-
-    例えば：
-    ```bash
-    aws ec2 modify-instance-metadata-options \
-        --instance-id i-xxxx \
-        --http-put-response-hop-limit 2
-    ```
-
-3. Docker network policy / iptables
-
-    hop limit を確認してもトークンを取得できない場合は、コンテナのネットワーク設定と `169.254.169.254` への通信を遮断するルールを確認します。
-
----
-
-私がこの問題に遭遇したのは、
-
-EC2 上に GitLab CI Runner を構築したときでした。
-
-Pipeline 内のコンテナ通信経路は次の通りです：
+`HttpPutResponseHopLimit` は、IMDSv2 のトークン応答が通過できるネットワークホップ数を決めます。コンテナが Docker bridge ネットワークを使う場合、経路が 1 段増えます。
 
 ```
 container
@@ -139,34 +53,10 @@ docker bridge (docker0)
    ↓
 host network
    ↓
-IMDS
+IMDS (169.254.169.254)
 ```
 
-token 応答の戻り経路は：
-
-```
-IMDS
- ↓
-host network
- ↓
-docker bridge
- ↓
-container
-```
-
-実際の hop 数は次のようになります：
-```
-2 hops
-```
-
-もし：
-```
-HttpPutResponseHopLimit = 1
-```
-
-ならパケットが破棄されます。
-
-その結果、コンテナ側では通常次のように見えます：
+ホップ制限が 1 だとトークン応答がコンテナまで届かずパケットが破棄され、コンテナ側では通常次のように表示されます。
 
 ```
 IMDS token request timeout
@@ -178,15 +68,74 @@ IMDS token request timeout
 no credentials found
 ```
 
-解決策は 1 つではありません：
+まず現在の設定を確認します。
 
-1. IMDSv2 は必須のままにし、コンテナからメタデータが必要な場合は応答の hop limit を `2` に設定します。コンテナ内からトークンを取得できるか確認してください。
-2. `169.254.169.254` への到達性と AWS SDK の IMDSv2 対応を確認します。トークンを取得できても認証に失敗する場合は、インスタンスプロファイルと IAM 権限を別に調べます。
-3. ホストのインスタンスプロファイルを共有すべきでないワークロードでは、環境に適した短期認証情報を使います。長期 IAM ユーザーキーを環境変数へ入れる方法は避けてください。
+```bash
+aws ec2 describe-instances --instance-ids i-xxxx \
+  --query "Reservations[].Instances[].MetadataOptions"
+```
 
+`HttpPutResponseHopLimit` が 1 であることを確認したら、2 に変更します。
 
-参考資料
----
+```bash
+aws ec2 modify-instance-metadata-options \
+  --instance-id i-xxxx \
+  --http-tokens required \
+  --http-put-response-hop-limit 2
+```
+
+この変更はすぐに反映され、再起動は不要です。インスタンスを Launch Template や Auto Scaling Group で作成している場合は、Launch Template の Metadata options も合わせて変更してください。そうしないと新しいインスタンスは元の設定に戻ります。
+
+ホスト上でコンテナを使って確認します。
+
+```bash
+docker run --rm curlimages/curl -s -m 3 -X PUT \
+  http://169.254.169.254/latest/api/token \
+  -H 'X-aws-ec2-metadata-token-ttl-seconds: 60'
+```
+
+トークン文字列が返ってくれば、コンテナから IMDSv2 に接続できています。
+
+## 原因 2：ツールが IMDSv1 にしか対応していない
+
+IMDSv2 を Required にすると、IMDSv1 しか使えないツールのリクエストにはトークンがないため `401 Unauthorized` が返ります。よくあるのは次のケースです。
+
+- 古いバージョンの AWS CLI
+- 古いバージョンの AWS SDK
+- 長期間更新されていない CI イメージ
+
+解決策はツールのアップグレードであり、IMDSv2 を Optional に戻すことではありません。
+
+## 原因 3：ファイアウォールルールが 169.254.169.254 をブロックしている
+
+ホストやコンテナプラットフォームによっては、iptables でコンテナから IMDS へのアクセスを意図的にブロックしていることがあります。ホップ制限を変更しても接続できない場合は、ホスト上に `169.254.169.254` 宛ての DROP や REJECT ルールがないか確認してください。
+
+```bash
+sudo iptables -S | grep 169.254.169.254
+```
+
+## ホップ制限を引き上げる前のセキュリティ上のトレードオフ
+
+ホップ制限を 2 にすると、ホスト上の**すべての**コンテナがインスタンスプロファイルの権限を取得できるようになります。CI Runner の場合、Pipeline を変更できる人なら誰でもこの IAM ロールで AWS を操作できるということです。
+
+状況に応じて選択してください。
+
+1. **IMDSv2 を Optional に戻す**：推奨しません。IMDSv2 の保護を捨てることになります。
+2. **ホップ制限を 2 にする**：Runner が信頼できるプロジェクトのみを実行し、インスタンスプロファイルの権限が最小限に絞られている場合に適しています。
+3. **ワークロード専用の短期認証情報を使う**：プロジェクトごとに必要な権限が異なる場合は、GitLab の OIDC と `AssumeRoleWithWebIdentity` を組み合わせるか、EKS 上なら [IRSA](/ja/posts/aws-eks-irsa-service-account-iam-role/) / [Pod Identity](/ja/posts/eks-irsa-to-pod-identity-migration/) を使います。長期的な IAM User の Access Key を Runner の環境変数に入れる方法は代替策にしないでください。
+
+> EKS では、AWS はワーカーノードのホップ制限を 1 のままにして、Pod がノードの IAM ロールを取得できないようにすることを推奨しています。Pod の権限は IRSA または Pod Identity で付与します。
+{: .prompt-warning}
+
+## まとめ
+
+- EC2 上のコンテナが IAM ロールの権限を取得できない場合は、まず `HttpPutResponseHopLimit` を確認します。Docker bridge ネットワークでは 2 が必要です。
+- `401 Unauthorized` の場合はツールが IMDSv1 にしか対応していないので、IMDSv2 を無効にせずツールをアップグレードします。
+- ホップ制限を引き上げるとホスト上のすべてのコンテナがインスタンスプロファイルの権限を共有するため、CI Runner のような共用ホストでは慎重に判断してください。
+- Launch Template で作成するインスタンスは、Launch Template の Metadata options も忘れずに変更しましょう。
+
+## 参考資料
+
 1. [IAM roles for Amazon EC2](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/iam-roles-for-amazon-ec2.html)
-
-2. [Configure instance metadata options for new instances](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/configuring-IMDS-new-instances.html)
+2. [Modify instance metadata options for existing instances](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/configuring-IMDS-existing-instances.html)
+3. [Configure instance metadata options for new instances](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/configuring-IMDS-new-instances.html)

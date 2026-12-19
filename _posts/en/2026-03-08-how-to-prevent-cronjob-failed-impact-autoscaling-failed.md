@@ -1,19 +1,23 @@
 ---
 layout: post
-title: "Investigating CronJob Failures and Delayed EKS Node Scaling"
-
-description: "A failed EKS backup CronJob coincided with slow node scaling. Check Job failures, pending Pod events, and autoscaler logs before fixing."
+title: "EKS CronJob Failures Blocking Node Scaling? Stop the Pod Pile-Up"
+seo_title: "Stop EKS CronJob Failures from Blocking Node Scaling"
+description: "When a failing EKS backup CronJob coincides with slow node scaling, check Job failures, Pending Pod events, and autoscaler logs, then use concurrencyPolicy, backoffLimit, activeDeadlineSeconds, and a ResourceQuota to keep failed Pods from taking down the cluster."
 author: Mark_Mew
 category: K8S
 tags: [EKS, K8S]
+keywords: [EKS CronJob failure, CronJob Pods piling up, concurrencyPolicy Forbid, backoffLimit, activeDeadlineSeconds, EKS node autoscaling failed, Cluster Autoscaler Pending Pods]
 date: 2026-3-8
-last_modified_at: 2026-11-05
+last_modified_at: 2026-12-19
 lang: en
 ---
 
-During EKS operations, repeated backup CronJob failures coincided with Pods waiting for capacity and delayed node scaling. These symptoms appeared together, but a failed CronJob alone does not prove that it prevented the cluster autoscaler from adding nodes. Check the Job failures, Pending Pod events, and autoscaler logs before assigning a cause.
+**A failing CronJob usually blocks node scaling because nothing limits failed or stuck Jobs: the old run never finishes, the schedule keeps creating new ones, and Pods pile up and hold on to resources.** To prevent this, add three settings to the CronJob: `concurrencyPolicy: Forbid` to stop overlapping runs, `backoffLimit` to cap retries, and `activeDeadlineSeconds` to cap how long a single run can take. Then put a ResourceQuota on the namespace so one misconfigured CronJob cannot consume the whole cluster. [Kubernetes CronJob documentation](https://kubernetes.io/docs/concepts/workloads/controllers/cron-jobs/)
 
-The manifest below is a simplified version of the backup Job. It installs a package at runtime and has no explicit limits on Job retries or concurrent schedules. Those choices deserve review, but the manifest alone does not establish why scaling failed.
+This post is based on something I ran into while operating EKS: a database backup CronJob kept failing, new Deployments could not be scheduled onto any node, and autoscaling could not keep up.
+
+## What the problematic CronJob looked like
+
 ```yaml
 apiVersion: batch/v1
 kind: CronJob
@@ -65,55 +69,79 @@ spec:
           restartPolicy: OnFailure
 ```
 
-Back up the database in less than 10 seconds
+This CronJob runs every 10 minutes with no limits at all:
 
-Whether the program can run
+- `concurrencyPolicy` defaults to `Allow`, so a new Job is created even while the previous one is still running or retrying.
+- There is no `activeDeadlineSeconds`, so a stuck Job (for example, `pg_dump` waiting on a database it cannot reach) never ends on its own.
+- `backoffLimit` defaults to 6. Combined with `restartPolicy: OnFailure`, a broken program keeps restarting for quite a while before Kubernetes gives up.
 
-Accumulate an Error Pod in 10 Seconds
+The result is up to six extra Pods per hour that never finish. Their resource requests make the scheduler believe the cluster is out of capacity, so Cluster Autoscaler or Karpenter keeps adding nodes. Once the node group hits its maximum, healthy Deployments are left Pending.
 
-Expect EKS Cluster to be hung by a wrong Pod for less than an hour
+Raising the autoscaling limit buys some time, but it just lets one misconfigured CronJob drive up your bill. It treats the symptom, not the cause.
 
-Maybe there's a way to solve Worker Node's auto-expansion strategy
+## First, confirm the CronJob is the cause
 
-But Unlimited Growth Worker Node
+1. Check Job status for a large number of failed or long-running Jobs:
 
-It also causes a Cronjob to be misconfigured
+   ```bash
+   kubectl get jobs -n operating --sort-by=.metadata.creationTimestamp
+   ```
 
-Significantly increase your overall maintenance costs
+2. Find Pending Pods and see why they cannot be scheduled:
 
-The above error settings should add two settings compensation
+   ```bash
+   kubectl get pods -A --field-selector=status.phase=Pending
+   kubectl describe pod <pending-pod> -n <namespace>
+   ```
 
-1. Add ConcurrencyPolicy settings
- Wrong Pod Continues to Accumulate
- Parallel is also allowed
- Pods that will constantly accumulate errors
+   If the events show `Insufficient cpu` or `Insufficient memory`, the nodes are full.
+
+3. Sort events by time and compare them with how often the CronJob creates Pods:
+
+   ```bash
+   kubectl get events -n operating --sort-by=.lastTimestamp
+   ```
+
+4. Check whether the autoscaler has already hit its limit. For Cluster Autoscaler:
+
+   ```bash
+   kubectl -n kube-system logs deploy/cluster-autoscaler | grep -iE "max|scale"
+   ```
+
+## The fix: put limits on the CronJob
+
+**1. Forbid overlapping runs**
+
+If the previous run has not finished, skip this one so failed Pods do not stack up.
+
 ```yaml
-Spec:
- ConcurrencyPolicy: Forbid
+spec:
+  concurrencyPolicy: Forbid
 ```
 
-2. Enhance Retry Policy Settings
- If there is a problem with the program
- Once it's wrong, it just keeps getting it wrong
- Until the program is fixed
- Here you should add a number of retries and timeout settings
+**2. Cap retries and run time**
+
+If the program itself is broken, retrying will keep failing until the code is fixed, so set an upper bound.
+
 ```yaml
-Spec:
- BackoffLimit: 2 # Give up twice if you fail, don't try all the time there
- ActiveDeadlineSeconds: 600 # Kill it for more than ten minutes regardless of success
+spec:
+  jobTemplate:
+    spec:
+      backoffLimit: 2 # give up after two failures
+      activeDeadlineSeconds: 600 # terminate after ten minutes, success or not
 ```
 
-3. Increase the number of success and error history settings
- This setting is not mandatory
- However, in the end Log will be forwarded to Log Server
- Therefore, you only need to keep a few newer records on the server
+**3. Keep only a few history records (optional)**
+
+Logs are shipped to a log server anyway, so the cluster only needs the most recent few runs.
+
 ```yaml
-Spec:
- FailedJobHistoryLimit: 1
- SuccessfulJob HistoryLimit: 3
+spec:
+  failedJobsHistoryLimit: 1
+  successfulJobsHistoryLimit: 3
 ```
 
-All plus and then are roughly as follows
+With everything applied:
 
 ```yaml
 apiVersion: batch/v1
@@ -128,8 +156,8 @@ spec:
   successfulJobsHistoryLimit: 3
   jobTemplate:
     spec:
-      activeDeadlineSeconds: 600 # Kill it for more than ten minutes regardless of success
-      backoffLimit: 2 # Give up twice if you fail, don't try all the time there
+      activeDeadlineSeconds: 600 # terminate after ten minutes, success or not
+      backoffLimit: 2 # give up after two failures
       template:
         spec:
           serviceAccountName: database-backup-sa
@@ -171,25 +199,54 @@ spec:
           restartPolicy: OnFailure
 ```
 
-> Adding `apk add --no-cache aws-cli` to Container execution is not a good idea,
-> At least one would like to put the InitContainer block,
-> At the preparation stage, pack the required package,
-> Of course, the best way is to pack a container yourself.
+> Running `apk add --no-cache aws-cli` inside the container at runtime is not a good idea: every run downloads the package again, and a package mirror outage can make the backup fail. At minimum, move it to an initContainer. Better yet, build your own image with the tools preinstalled.
 {: .prompt-warning}
 
-## How to investigate
+## Another layer of protection: a namespace ResourceQuota
 
-1. Inspect the CronJob and its recent Jobs: `kubectl describe cronjob database-backup -n operating` and `kubectl get jobs,pods -n operating`.
-2. Read the failed Pod's events and logs with `kubectl describe pod <pod-name> -n operating` and `kubectl logs <pod-name> -n operating`. Check whether the container started, whether `pg_dump` failed, and whether the S3 upload failed.
-3. For a Pod stuck in `Pending`, inspect its events separately. A scheduling failure due to insufficient resources is different from a container that started and then exited with an error.
-4. Inspect the autoscaler's logs and node group limits before claiming a scaling failure. A Pod may also be unschedulable for reasons that adding a node cannot fix.
+CronJob settings only protect against that one CronJob. Putting a ResourceQuota on the namespace that holds scheduled jobs caps what any future misconfigured CronJob can consume, so it cannot trigger cluster-wide scale-out. [Kubernetes ResourceQuota documentation](https://kubernetes.io/docs/concepts/policy/resource-quotas/)
 
-Review `.spec.concurrencyPolicy`, `.spec.startingDeadlineSeconds`, and Job retry settings for the intended backup behavior. These controls manage scheduling and retries; they are not a substitute for fixing the backup command. Build a container image with the required tools instead of installing `aws-cli` on every run.
-
-Validate changes before deployment:
-
-```bash
-kubectl apply --dry-run=server -f my-cronjob.yaml
+```yaml
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: operating-quota
+  namespace: operating
+spec:
+  hard:
+    pods: "10"
+    requests.cpu: "1"
+    requests.memory: 2Gi
 ```
 
-See the [Kubernetes CronJob documentation](https://kubernetes.io/docs/concepts/workloads/controllers/cron-jobs/) for the exact behavior of these fields.
+Adjust the values to your actual workload. When the quota is exceeded, new Pods fail to be created instead of sitting in Pending waiting for scale-out, which also makes the problem easier to spot.
+
+## Pre-deployment checks
+
+The real fix is still repairing the broken program. Before deploying, these checks catch obvious configuration mistakes:
+
+* Syntax and schema validation:
+
+  ```bash
+  kubeconform -summary -strict my-cronjob.yaml
+  ```
+
+* Static analysis with kube-score or KubeLinter to catch common issues such as missing resource limits.
+* A server-side dry run to confirm the API server accepts the manifest:
+
+  ```bash
+  kubectl apply -f my-cronjob.yaml --dry-run=server
+  ```
+
+## Conclusion
+
+- A CronJob blocks node scaling when nothing limits failed or stuck Jobs and Pods keep piling up.
+- Every CronJob should set `concurrencyPolicy: Forbid` (or `Replace`), `backoffLimit`, and `activeDeadlineSeconds`.
+- Use a namespace ResourceQuota to cap scheduled workloads so a single mistake cannot affect the whole cluster.
+- Raising the autoscaling limit only makes the mistake more expensive. Start with Job status, Pending events, and autoscaler logs to confirm the cause.
+
+## References
+
+1. [Kubernetes CronJob](https://kubernetes.io/docs/concepts/workloads/controllers/cron-jobs/)
+2. [Kubernetes Jobs: Pod backoff failure policy and activeDeadlineSeconds](https://kubernetes.io/docs/concepts/workloads/controllers/job/)
+3. [Kubernetes Resource Quotas](https://kubernetes.io/docs/concepts/policy/resource-quotas/)

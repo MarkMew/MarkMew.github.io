@@ -1,19 +1,29 @@
 ---
 layout: post
 title: "AWS EKS IRSA 教學：讓 Pod 透過 Service Account 取得 IAM Role 權限"
-description: "本文示範如何在 AWS EKS 中使用 IRSA（IAM Roles for Service Accounts），讓 Pod 透過 Kubernetes Service Account 安全取得 IAM Role 權限，並存取 S3 與 Secrets Manager。"
+description: "本文示範如何在 AWS EKS 中使用 IRSA（IAM Roles for Service Accounts），讓 Pod 透過 Kubernetes Service Account 安全取得 IAM Role 權限，並存取 S3 與 Secrets Manager，附上 OIDC Provider 確認與驗證步驟。"
 author: Mark_Mew
 categories: [K8S]
 tags: [EKS, K8S, IAM]
 keywords: [AWS EKS IRSA, EKS IRSA 教學, EKS Service Account IAM Role, EKS Pod AWS 權限, EKS Pod 存取 S3, EKS Secrets Manager, IAM Roles for Service Accounts, Kubernetes Service Account IAM Role]
+lang: zh-TW
 date: 2026-4-10
+last_modified_at: 2026-12-19
 ---
 
-身為 AWS 管理者或基礎設施維護者，替資料庫安排一個定期備份的 CronJob，其實是很合理的需求。
+**要讓 EKS 裡的 Pod 安全取得 AWS 權限，不需要 IAM User Access Key，用 IRSA（IAM Roles for Service Accounts）把 Kubernetes Service Account 對應到 IAM Role 即可。** 做法分三步：確認叢集已建立 IAM OIDC Provider、建立一個信任該 Service Account 的 IAM Role、在 Service Account 加上 `eks.amazonaws.com/role-arn` annotation。Pod 啟動後，AWS SDK 會自動用 Service Account 的 token 向 STS 換取暫時憑證。[AWS IRSA 文件](https://docs.aws.amazon.com/eks/latest/userguide/iam-roles-for-service-accounts.html)
 
-假設你現在在 AWS EKS 上執行一個備份工作，需要從 Secrets Manager 取得資料庫帳號密碼，接著把備份檔上傳到 S3，那麼問題很快就會出現：這個 Pod 到底要怎麼安全地取得 AWS 權限？
+本文以一個資料庫備份 CronJob 為例：Pod 要從 Secrets Manager 取得資料庫帳密，再把備份檔上傳到 S3。若你的叢集較新、想減少 OIDC 設定，也可以參考 [IRSA 轉 Pod Identity 的比較與遷移](/posts/eks-irsa-to-pod-identity-migration/)。
 
-最直覺的做法，通常會先從建立一個 CronJob 開始，例如下面這份設定：
+## 為什麼不用 IAM User Access Key
+
+替資料庫安排定期備份的 CronJob 是很合理的需求。資料庫憑證可以透過 Secrets Manager 加上輪替機制管理，但如果上傳 S3 還要另外建立一組固定的 IAM User Access Key，就會多出一組要保管、輪替、外洩時要追查的長期憑證。
+
+IRSA 讓 Pod 在執行時才取得暫時性權限，憑證會自動過期與更新，應用程式裡不需要保存任何金鑰；權限也綁定在特定 Namespace 的特定 Service Account 上，其他 Pod 拿不到。
+
+## 範例情境：備份 CronJob
+
+以下設定包含 Namespace、透過 Secrets Store CSI Driver 掛載 Secrets Manager 的 SecretProviderClass、帶有 IRSA annotation 的 ServiceAccount，以及 CronJob：
 
 ```yaml
 apiVersion: v1
@@ -61,7 +71,7 @@ metadata:
   name: database-backup-sa
   namespace: database-backup
   annotations:
-    eks.amazonaws.com/role-arn: <service_account>
+    eks.amazonaws.com/role-arn: <iam_role_arn>
 ---
 apiVersion: batch/v1
 kind: CronJob
@@ -113,28 +123,37 @@ spec:
           restartPolicy: OnFailure
 ```
 
-如果你使用的是 EKS，通常也會搭配 Secrets Store CSI Driver 或相關整合，把 Secrets Manager 裡的資料掛載進 Pod。
+AWS 的 Secrets Store CSI Provider 也是用 Pod 的 Service Account 身分去讀 Secrets Manager，所以讀取機密和上傳 S3 用的是同一個 IAM Role。
 
-資料庫憑證本身可以透過 RDS 加上輪替機制來管理，但如果這個備份工作還要再建立一組固定的 IAM User Access Key 來上傳到 S3，後續維護通常會變得很麻煩。
+> SecretProviderClass 裡的 `secretObjects` 需要 CSI Driver 啟用 `syncSecret.enabled` 才會建立 Kubernetes Secret，否則會遇到 Secret 不存在的錯誤，詳見 [EKS Secrets Store CSI 同步問題](/posts/eks-secrets-store-csi-sync-secret/)。
+{: .prompt-info}
 
-比較合理的做法，是直接讓這個 Pod 透過 Kubernetes Service Account 對應到 IAM Role。這樣一來，Pod 在執行時就能取得暫時性的 AWS 權限，完成像是上傳 S3 這類操作，而不需要在應用程式裡額外保存長期憑證。
+## 步驟一：確認叢集有 IAM OIDC Provider
 
-## 需要準備什麼
+IRSA 依賴叢集的 IAM OIDC Identity Provider，讓 AWS IAM 信任 EKS 簽發的 Service Account token。用 `eksctl` 或常見的 Terraform 模組建立叢集時通常會一併建立，但從 Console 建立的叢集不一定有，先確認：
 
-要完成這件事，至少需要準備下面兩個部分：
+```bash
+# 取得叢集的 OIDC issuer
+aws eks describe-cluster --name <cluster_name> \
+  --query "cluster.identity.oidc.issuer" --output text
 
-1. 一個給 Service Account 使用的 IAM Role
-2. 對應的 IAM Policy 與信任關係（Trust Relationship）
+# 確認 IAM 中是否已有對應的 Provider（比對 issuer 最後一段 ID）
+aws iam list-open-id-connect-providers
+```
 
-## IAM Policy
+若沒有，可以用 `eksctl` 建立：
 
-先建立 IAM Role，並記下它的 ARN。這個 ARN 需要對應到上面 YAML 中 `ServiceAccount` 的 annotation，也就是：
+```bash
+eksctl utils associate-iam-oidc-provider --cluster <cluster_name> --approve
+```
 
-`eks.amazonaws.com/role-arn: <service_account>`
+## 步驟二：建立 IAM Role 與權限政策
 
-接著替這個 IAM Role 綁定一份可以存取 Secrets Manager 與上傳 S3 的 Policy。
+建立 IAM Role 並記下 ARN，填入上面 ServiceAccount 的 annotation：
 
-如果你的 Secrets Manager 內容有搭配 KMS Key 進行加解密，記得也要把對應的 KMS 權限一併加上。
+`eks.amazonaws.com/role-arn: <iam_role_arn>`
+
+接著替這個 Role 綁定可以存取 Secrets Manager 與上傳 S3 的 Policy。如果 Secrets Manager 的內容使用自訂 KMS Key 加密，記得一併加上 KMS 權限：
 
 ```json
 {
@@ -181,13 +200,12 @@ spec:
 }
 ```
 
-## Trust Relationship
+> 這份 Policy 偏寬鬆。只讀取機密時，`secretsmanager:GetSecretValue`、`secretsmanager:DescribeSecret` 與 `kms:Decrypt` 通常就夠；Bucket 若已停用 ACL（S3 預設值），也不需要 `s3:PutObjectAcl`。正式環境建議再縮小。
+{: .prompt-tip}
 
-真正的關鍵其實是信任關係，也就是 `trust relationship`。
+## 步驟三：設定 Trust Relationship
 
-在建立 Amazon EKS 叢集時，通常也會一起建立 OIDC（OpenID Connect）Identity Provider。它的用途，就是讓 Kubernetes Service Account 可以和 AWS IAM Role 建立信任關係，也就是常聽到的 IRSA（IAM Roles for Service Accounts）。
-
-這裡會用到的，就是當初建立 EKS 時所對應的那組 OIDC Provider。
+真正讓 IRSA 生效的關鍵是 IAM Role 的信任關係（trust relationship）。它告訴 IAM：只有來自這個叢集 OIDC Provider、且身分是指定 Service Account 的 token，才能 assume 這個 Role。
 
 ```json
 {
@@ -201,7 +219,7 @@ spec:
             "Action": "sts:AssumeRoleWithWebIdentity",
             "Condition": {
                 "StringEquals": {
-                    "oidc.eks.ap-northeast-1.amazonaws.com/id/<identity_provider_id>:sub": "system:serviceaccount:<namespace>:database-backup-sa",
+                    "oidc.eks.ap-northeast-1.amazonaws.com/id/<identity_provider_id>:sub": "system:serviceaccount:database-backup:database-backup-sa",
                     "oidc.eks.ap-northeast-1.amazonaws.com/id/<identity_provider_id>:aud": "sts.amazonaws.com"
                 }
             }
@@ -212,19 +230,52 @@ spec:
 
 這份信任關係的重點在於兩個條件：
 
-1. `sub` 必須精準對應到指定的 Kubernetes Service Account
+1. `sub` 必須精準對應到 `system:serviceaccount:<namespace>:<service_account>`
 2. `aud` 必須是 `sts.amazonaws.com`
 
 只要這兩個條件成立，Pod 就能以該 Service Account 的身分，透過 OIDC 向 AWS STS 取得暫時性憑證。
 
-## 最後會發生什麼事
+## 步驟四：驗證 Pod 拿到的身分
 
-當這些設定都完成之後，CronJob 在執行時就可以透過 `database-backup-sa` 這個 Service Account 向 AWS 的 OIDC Provider 完成驗證，接著取得對應 IAM Role 的暫時性權限。
+annotation 只會套用到**之後建立**的 Pod。若是在既有 Deployment 上補 annotation，要重新建立 Pod 才會生效；CronJob 則在下一次排程時套用。
 
-也就是說，這個 Pod 不需要保存 IAM User 的 Access Key，就能夠：
+確認 Pod 裡已注入 IRSA 的環境變數：
 
-1. 讀取 Secrets Manager 中的資料庫憑證
-2. 連線資料庫並產生備份檔
-3. 將備份檔上傳到 S3
+```bash
+kubectl exec -n database-backup <pod_name> -- env | grep AWS_
+```
 
-這也是在 EKS 上操作 AWS 資源時，比較推薦的做法。因為相較於手動發放長期憑證，IRSA 會更安全，也更容易管理。
+應該會看到 `AWS_ROLE_ARN` 與 `AWS_WEB_IDENTITY_TOKEN_FILE`。接著確認實際使用的身分：
+
+```bash
+kubectl exec -n database-backup <pod_name> -- aws sts get-caller-identity
+```
+
+回傳的 `Arn` 若是 `assumed-role/<role_name>/...`，代表 IRSA 已經生效。
+
+## 結論
+
+- EKS 上的 Pod 需要 AWS 權限時，用 IRSA 取代 IAM User Access Key，憑證自動輪替、不必保存在應用程式裡。
+- 設定順序：確認 OIDC Provider → 建立 IAM Role 與權限 → 設定 trust relationship → ServiceAccount 加 annotation。
+- trust relationship 的 `sub` 決定哪個 Namespace 的哪個 Service Account 能使用這個 Role，要寫精確。
+- 用 `env | grep AWS_` 與 `aws sts get-caller-identity` 驗證；補 annotation 後記得重建 Pod。
+
+## 常見問題
+
+### Pod 出現 `Not authorized to perform sts:AssumeRoleWithWebIdentity`？
+
+通常是 trust relationship 的條件不符。檢查 `sub` 裡的 Namespace 與 Service Account 名稱是否和 Pod 實際使用的一致，以及 OIDC Provider 的 ID 是否屬於這個叢集。
+
+### Pod 裡沒有 `AWS_ROLE_ARN` 環境變數？
+
+代表 EKS 沒有替這個 Pod 注入 IRSA 設定。確認 Pod 的 `serviceAccountName` 指向有 annotation 的 Service Account，並在加上 annotation 後重新建立 Pod。
+
+### IRSA 和 EKS Pod Identity 該選哪一個？
+
+兩者都能讓 Pod 取得 IAM Role 權限。IRSA 相容性最廣；Pod Identity 不需要每個叢集各自設定 OIDC Provider 與 trust policy，管理較集中。比較與遷移步驟請見 [EKS IRSA 如何轉換成 Pod Identity](/posts/eks-irsa-to-pod-identity-migration/)。
+
+## 參考資料
+
+- [IAM roles for service accounts](https://docs.aws.amazon.com/eks/latest/userguide/iam-roles-for-service-accounts.html)
+- [Create an IAM OIDC provider for your cluster](https://docs.aws.amazon.com/eks/latest/userguide/enable-iam-roles-for-service-accounts.html)
+- [Assign IAM roles to Kubernetes service accounts](https://docs.aws.amazon.com/eks/latest/userguide/associate-service-account-role.html)
