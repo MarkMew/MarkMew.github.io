@@ -246,6 +246,8 @@ exclude:
   - docs
   - tools
   - skills
+  - AGENTS.md
+  - plugin.json
   - README.md
   - LICENSE
   - purgecss.js

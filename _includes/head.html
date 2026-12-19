@@ -197,7 +197,7 @@
             "@type": "Person",
             "@id": "{{ '/#person' | absolute_url }}",
             "name": {{ site.social.name | jsonify }},
-            "alternateName": {{ localized_title | jsonify }},
+            "alternateName": [{{ localized_title | jsonify }}, "Mark Mew"],
             "url": "{{ '/' | absolute_url }}",
             "image": "{{ site.avatar | absolute_url }}",
             "jobTitle": "Cloud Engineer",

@@ -27,6 +27,12 @@ Agent 使用方式：
 4. 引用時附上文章網址，並註明這是 Mark_Mew 的個人實務筆記。
 5. 也可以使用 [Agent Skills](https://www.markmew.com/.well-known/agent-skills/index.json) 中已定義好的研究流程（雲端基礎架構、RDS、Systems Manager）。
 
+## 原始碼與 Agent 設定
+
+- [GitHub repository](https://github.com/MarkMew/MarkMew.github.io): 本站的 Jekyll 原始碼。
+- [AGENTS.md](https://github.com/MarkMew/MarkMew.github.io/blob/master/AGENTS.md): 給 AI coding agent 的 repo 說明，包含目錄結構、寫作慣例、建置與檢查方式。
+- [Agent skills](https://github.com/MarkMew/MarkMew.github.io/tree/master/skills): 同一批研究 skill 的 repo 版本，可用 `npx skills add MarkMew/MarkMew.github.io` 安裝；repo 根目錄的 `plugin.json` 把它們包成 Agent Plugin。
+
 ## 站台入口
 
 - [首頁](https://www.markmew.com/): 繁體中文首頁與最新文章入口。
