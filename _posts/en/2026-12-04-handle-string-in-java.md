@@ -8,9 +8,12 @@ tags: [Java, String, StringUtils, Apache Commons Lang]
 keywords: [Java String, NullPointerException, String.join, StringUtils, Apache Commons Lang3, Java 11, Java 8]
 lang: en
 date: 2026-12-04
+last_modified_at: 2026-12-19
 ---
 
-String handling is a common task in any programming language. Java is often considered verbose, and not only are all variables strongly typed, but string handling can also be cumbersome. A careless mistake can easily lead to a NullPointerException and crash your program. This article summarizes the common ways to handle strings in Java. Earlier projects often relied on StringUtils, while newer Java versions have added many built-in alternatives.
+**In Java, compare string contents with `equals()`, not `==`; if a variable may be `null`, use `Objects.equals(a, b)` so the comparison cannot throw a NullPointerException.** `==` compares references (memory locations) and only appears to work when both literals happen to point to the same object in the String Pool. Since Java 8, the JDK has added many built-in methods, such as `String.join` (Java 8), `Objects.requireNonNullElse` (Java 9), `isBlank`, `strip`, `repeat`, and `lines` (Java 11), and `formatted` (Java 15), so most new projects no longer need an extra library. Apache Commons Lang3 `StringUtils` is null-friendly and still makes sense for projects that already include it, legacy systems that cannot move to Java 11 or later, or code that needs a lot of null-safe checks.
+
+String handling is a common task in any programming language. Java is often considered verbose, and not only are all variables strongly typed, but string handling can also be cumbersome. A careless mistake can easily lead to a NullPointerException and crash your program. The sections below cover how Java compares strings, why `==` does not work, the common built-in JDK string methods, and how the StringUtils approach used in earlier projects maps to modern code.
 
 ## 1. How Java Compares Strings
 

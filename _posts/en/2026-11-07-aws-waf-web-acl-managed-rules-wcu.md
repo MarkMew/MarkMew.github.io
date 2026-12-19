@@ -8,9 +8,12 @@ tags: [AWS WAF, AWS Shield, Web ACL, Managed Rules, WCU]
 keywords: [AWS WAF web ACL, AWS Shield, ALB WAF, API Gateway WAF, AWS Managed Rules, OWASP Top 10, WordPress Rule Set, WCU]
 lang: en
 date: 2026-11-07
+last_modified_at: 2026-12-19
 ---
 
-AWS WAF and AWS Shield are AWS security services. AWS WAF helps protect applications against web attacks, while AWS Shield addresses attacks at the network and transport layers. Security products can sound expensive and difficult to adopt, but adding AWS WAF to an application can be a relatively simple way to start protecting it. With an on-premises firewall, traffic traditionally passes through a device at the network edge. A badly configured rule can disrupt the whole network, and changes often take time to test and roll out. With AWS WAF, you associate a web ACL with the AWS resources you want to protect. Resources that are not associated with it are unaffected, so you can start in a test environment and move to production after checking how the service behaves.
+**An AWS WAF web ACL is a set of inspection rules that you associate with an ALB, an API Gateway REST API stage, or a CloudFront distribution, so that WAF can allow, block, or count HTTP(S) requests before they reach your application.** For a general website, start with the AWS Managed Core Rule Set (700 WCU), then evaluate Known Bad Inputs (200 WCU) or the WordPress rule group (100 WCU) depending on your stack. A web ACL can use up to 5,000 WCU, and 1,500 WCU are included in the base price, but WAF is not free: web ACLs, rules, and requests are all billed. Run new rules in Count mode in a test environment first, and switch them to Block only after confirming they do not affect legitimate requests.
+
+AWS WAF and AWS Shield are AWS security services. AWS WAF helps protect applications against web attacks, while AWS Shield addresses attacks at the network and transport layers. Security products can sound expensive and difficult to adopt, but adding AWS WAF to an application can be a relatively simple way to start protecting it. With an on-premises firewall, traffic traditionally passes through a device at the network edge. A badly configured rule can disrupt the whole network, and changes often take time to test and roll out. With AWS WAF, you associate a web ACL with the AWS resources you want to protect. Resources that are not associated with it are unaffected, so you can start in a test environment and move to production after checking how the service behaves. The sections below cover what a web ACL is, where to attach it, which managed rules to start with, how WCU affects pricing, and how to create one with Terraform.
 
 ## What exactly is a web ACL?
 

@@ -8,7 +8,10 @@ tags: [Docker, network]
 keywords: [Docker, network, localhost, 127.0.0.1, 0.0.0.0]
 lang: en
 date: 2026-06-27
+last_modified_at: 2026-12-19
 ---
+
+**When a server is running inside a VM but the host browser cannot connect, the most common cause is that the server is bound to `127.0.0.1` and accepts only the VM's own connections; the host's localhost is not the VM's localhost, so the server must listen on `0.0.0.0` and the host must actually be able to reach the VM over the network.** `0.0.0.0` only fixes the bind problem, and the browser should never connect to `0.0.0.0` but to an address of the VM it can reach. NAT mode needs port forwarding (for example Vagrant's `forwarded_port`), host-only and bridged modes use the VM IP shown by `ip addr`, and the firewalls on both the VM and the host must allow the port. Docker works the same way: even with `-p 5000:5000`, the application inside the container must still listen on `0.0.0.0`.
 
 I have long preferred to create a VM on my computer and do my development work inside it. The main reason is consistency: assigning similar CPU and memory resources to each VM reduces the impact of performance differences between developers' computers.
 
@@ -20,7 +23,7 @@ Many people eventually find the same answer through Google:
 
 > Change `127.0.0.1` to `0.0.0.0` and it will work.
 
-That solution often works, but why? How can changing one address suddenly make the service reachable? This article starts with the fundamentals and explains the differences between `localhost`, `127.0.0.1`, and `0.0.0.0`, as well as the roles they play in VMs and Docker containers.
+That solution often works, but how can changing one address suddenly make the service reachable? The sections below start with the fundamentals and cover the differences between `localhost`, `127.0.0.1`, and `0.0.0.0`, how VM network modes affect reachability, the Docker case, and a troubleshooting checklist.
 
 ## The Short Answer
 

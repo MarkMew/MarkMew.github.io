@@ -8,9 +8,12 @@ tags: [Java, String, StringUtils, Apache Commons Lang]
 keywords: [Java 文字列, NullPointerException, String.join, StringUtils, Apache Commons Lang3, Java 11, Java 8]
 lang: ja
 date: 2026-12-04
+last_modified_at: 2026-12-19
 ---
 
-文字列処理はどのプログラミング言語でもよく出てくるテーマです。Java は記述が冗長だと言われることが多く、変数がすべて静的型付けであることに加え、文字列の扱いも少し面倒です。うっかりすると NullPointerException が発生し、プログラムが止まってしまうこともあります。この記事では、Java で文字列を扱う際によく使われる方法をまとめます。以前のプロジェクトでは StringUtils がよく使われてきましたが、新しい Java のバージョンでは標準の機能も増えています。
+**Java で文字列の内容を比較するときは `==` ではなく `equals()` を使い、変数が `null` になりうる場合は `Objects.equals(a, b)` を使えば NullPointerException を避けられます。** `==` は参照（メモリ上の位置）を比較するため、リテラルがたまたま String Pool の同じオブジェクトを指しているときにしか「使えるように見え」ません。Java 8 以降、JDK には `String.join`（Java 8）、`Objects.requireNonNullElse`（Java 9）、`isBlank`、`strip`、`repeat`、`lines`（Java 11）、`formatted`（Java 15）などの標準メソッドが追加されており、新規プロジェクトでは追加ライブラリが不要なことがほとんどです。Apache Commons Lang3 の `StringUtils` は `null` に寛容なので、すでに導入済みのプロジェクト、Java 11 以上に上げられない既存システム、null 安全な判定を多用するコードでは今でも有用です。
+
+文字列処理はどのプログラミング言語でもよく出てくるテーマです。Java は記述が冗長だと言われることが多く、変数がすべて静的型付けであることに加え、文字列の扱いも少し面倒です。うっかりすると NullPointerException が発生し、プログラムが止まってしまうこともあります。以下では、Java での文字列比較、`==` を使えない理由、JDK 標準のよく使う文字列メソッド、そして以前のプロジェクトで使われてきた StringUtils と現代的な書き方の対応を順に説明します。
 
 ## 1. Java での文字列比較
 

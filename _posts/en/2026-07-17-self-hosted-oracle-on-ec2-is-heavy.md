@@ -10,15 +10,18 @@ tags: [Oracle, Database, AWS, EC2]
 keywords: [Oracle, Database, EC2, Self-hosted Database, CloudWatch, Systems Manager, EBS, DBA]
 lang: en
 date: 2026-07-17
+last_modified_at: 2026-12-19
 ---
+
+**Self-hosting Oracle on EC2 is heavier than expected because EC2 only provides compute: the whole database platform, including disk layout and mounting, monitoring, package sources, backup and restore, patching, and incident recovery, falls back on your team.** In the example below, one `r5.large` plus 1792 GB of EBS already costs about 325 USD per month before going live, and the people time and incident risk never show up on the bill. Copying IDC habits unchanged is where things break, for example manually changing the OS clock so CloudWatch stops receiving data, or hard-coding old disk UUIDs in `/etc/fstab` so a Snapshot restore fails to boot. Self-hosting is worth it only when you need a specific Oracle version or feature, your licensing does not fit a managed service, you have special OS requirements, or you already have a mature DBA team and processes; otherwise evaluate a managed service such as [Amazon RDS for Oracle](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/CHAP_Oracle.html) first, and see also [Why You Should Consider Using RDS Instead of Self-Hosting a Database on EC2](/en/posts/why-you-need-to-adapt-rds-instead-of-self-hosted/).
 
 When many teams move systems to AWS, their first instinct is simple: if we used to install Oracle ourselves in an IDC, doing the same thing on EC2 should be similar.
 
 Launch an instance, attach disks, install Oracle, configure backups, and the service can start connecting. That idea sounds reasonable, especially when the company already has DBAs and years of operational habits.
 
-But once you actually start doing it, you realize that putting Oracle on EC2 is not just replacing an on-premises server with a cloud server.
+But once you actually start doing it, you realize that putting Oracle on EC2 is not just replacing an on-premises server with a cloud server. You are not just taking over a database. You are taking over the full life cycle of a database platform.
 
-If you do not redesign operations with a cloud mindset, and instead copy the old IDC approach into AWS, every step from deployment to operations becomes heavier than expected. You are not just taking over a database. You are taking over the full life cycle of a database platform.
+The sections below walk through a real case, from disk planning, deployment, monitoring, and installation to the time, backup, and patching problems that appear after go-live, and explain why each step is heavier than expected.
 
 ## Background
 

@@ -11,11 +11,14 @@ keywords: [AWS Secrets Manager, Secrets Store CSI Driver, SecretProviderClass, s
 lang: zh-TW
 mermaid: true
 date: 2026-09-11
+last_modified_at: 2026-12-19
 ---
+
+**Secrets Store CSI Driver 的 SecretProviderClass 已經設定 `secretObjects`，卻沒有同步出 Kubernetes Secret 時，要先檢查 driver 的 Helm 設定 `syncSecret.enabled` 是否仍是預設的 `false`；用 `helm upgrade --reuse-values --set syncSecret.enabled=true` 改成 `true` 後，Secret 就能正常同步。** 這個屬性屬於 Secrets Store CSI Driver 的 Helm values，負責建立同步 Kubernetes Secret 所需的 RBAC，不是 SecretProviderClass 的欄位，也不會以啟動參數的形式出現在 container args 裡。另外，必須有 Pod 實際掛載對應的 CSI volume 才會觸發同步，單獨建立 SecretProviderClass 不會產生 Secret。
 
 這次在 EKS 部署服務，將應用需要的機密資料放在 AWS Secrets Manager，再透過 Secrets Store CSI Driver 提供給 Pod。SecretProviderClass 已經建立，裡面也設定了 `secretObjects`，但應用啟動時仍然出現 Secret 找不到的錯誤。
 
-原本以為設定套用後，CSI 就會同步建立 Kubernetes Secret。後來才發現，還有一個控制同步功能的屬性沒有開啟：`syncSecret.enabled`。更新這個設定後，Secret 就能正常同步，問題也隨之解決。
+原本以為設定套用後，CSI 就會同步建立 Kubernetes Secret，後來才發現問題出在 driver 本身的同步開關。以下依序說明掛載檔案與同步 Secret 的差異、排查過程，以及更新 Helm 設定的方法。
 
 ## 掛載檔案與同步 Secret 是兩件事
 
@@ -142,3 +145,10 @@ syncSecret:
 更新這個屬性後，在 Pod 掛載對應 CSI volume 的情況下，`secretObjects` 定義的 Kubernetes Secret 就正常建立了，這次同步問題也就解決。
 
 這次漏掉的是 driver 層的同步開關。SecretProviderClass 負責定義同步內容，Pod 掛載觸發資料讀取，而 `syncSecret.enabled` 則提供同步 Kubernetes Secret 所需的權限設定；三者配合，才能讓 Secrets Manager 的資料順利提供給透過 Kubernetes Secret 取值的應用。
+
+## 結論
+
+- 掛載成 Pod 內的檔案和同步成 Kubernetes Secret 是兩件事；應用透過 `secretKeyRef` 讀取環境變數時，才需要同步。
+- SecretProviderClass 的 `secretObjects` 定義「要同步什麼」，driver 的 `syncSecret.enabled` 則提供同步所需的 RBAC，兩者都要設定。
+- 用 `helm get values <release> -n <namespace> --all` 確認 `syncSecret.enabled`，若為 `false`，以 `helm upgrade --reuse-values --set syncSecret.enabled=true` 開啟。
+- 必須有 Pod 掛載對應的 CSI volume 才會觸發同步，單獨建立 SecretProviderClass 不會產生 Secret。

@@ -11,11 +11,14 @@ keywords: [AWS Secrets Manager, Secrets Store CSI Driver, SecretProviderClass, s
 lang: ja
 mermaid: true
 date: 2026-09-11
+last_modified_at: 2026-12-19
 ---
+
+**SecretProviderClass に `secretObjects` を設定しているのに Secrets Store CSI Driver が Kubernetes Secret を作成しない場合は、まず driver の Helm 設定 `syncSecret.enabled` がデフォルトの `false` のままになっていないかを確認します。`helm upgrade --reuse-values --set syncSecret.enabled=true` で `true` にすれば、Secret が正常に同期されます。** この設定は Secrets Store CSI Driver の Helm values に属し、Kubernetes Secret の同期に必要な RBAC を作成します。SecretProviderClass のフィールドではなく、driver の container args にフラグとして現れることもありません。また、同期は Pod が対応する CSI volume を実際にマウントしたときにだけ実行されるため、SecretProviderClass を作成しただけでは Secret は作られません。
 
 今回 EKS にサービスをデプロイする際、アプリケーションに必要な機密情報を AWS Secrets Manager に保存し、Secrets Store CSI Driver を通じて Pod に提供する構成にしました。SecretProviderClass は作成済みで、`secretObjects` も設定していましたが、アプリケーションの起動時に Secret が見つからないというエラーが発生しました。
 
-設定を適用すれば、CSI が Kubernetes Secret も同期して作成してくれると思っていました。しかし調べてみると、同期を制御する `syncSecret.enabled` という設定が無効のままでした。この設定を更新すると、Secret が正常に同期され、問題は解決しました。
+設定を適用すれば、CSI が Kubernetes Secret も同期して作成してくれると思っていましたが、原因は driver 自体の同期設定にありました。以下では、ファイルのマウントと Secret の同期の違い、原因の調べ方、Helm 設定の更新方法を順に見ていきます。
 
 ## ファイルのマウントと Secret の同期は別の機能
 
@@ -142,3 +145,10 @@ syncSecret:
 この設定を更新すると、Pod が対応する CSI volume をマウントした状態で、`secretObjects` に定義した Kubernetes Secret が正常に作成されました。これで今回の同期問題は解決しました。
 
 今回見落としていたのは、driver 側の同期設定でした。SecretProviderClass が同期内容を定義し、Pod のマウントがデータ取得を開始し、`syncSecret.enabled` が Kubernetes Secret の同期に必要な権限を設定します。この 3 つがそろうことで、Kubernetes Secret を参照するアプリケーションに Secrets Manager のデータを提供できます。
+
+## まとめ
+
+- Pod 内へのファイルとしてのマウントと、Kubernetes Secret への同期は別の機能です。同期が必要なのは、アプリケーションが `secretKeyRef` で環境変数を読み込む場合です。
+- SecretProviderClass の `secretObjects` が「何を同期するか」を定義し、driver の `syncSecret.enabled` が同期に必要な RBAC を用意します。どちらも設定が必要です。
+- `helm get values <release> -n <namespace> --all` で値を確認し、`false` なら `helm upgrade --reuse-values --set syncSecret.enabled=true` で有効にします。
+- 同期は Pod が対応する CSI volume をマウントしたときにだけ実行されます。SecretProviderClass だけでは Secret は作成されません。

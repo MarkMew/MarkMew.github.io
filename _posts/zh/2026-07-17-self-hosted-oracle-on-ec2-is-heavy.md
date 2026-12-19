@@ -9,15 +9,18 @@ tags: [Oracle, Database, AWS, EC2]
 keywords: [Oracle, Database, EC2, Self-hosted Database, CloudWatch, Systems Manager, EBS, DBA]
 lang: zh-TW
 date: 2026-07-17
+last_modified_at: 2026-12-19
 ---
+
+**自管 Oracle on EC2 之所以比想像中重，是因為 EC2 只提供運算資源，磁碟切分與掛載、監控、套件來源、備份還原、Patch 與事故處理等整個資料庫平台的責任，全部會回到團隊身上。** 以文中的規格為例，一台 `r5.large` 加上 1792 GB EBS，還沒上線就要每月約 325 美元（接近一萬台幣），而人力與事故風險不會出現在帳單上。把地端 IDC 的習慣原封不動搬上來特別容易出事，例如手動修改 OS 時間讓 CloudWatch 收不到資料，或 `/etc/fstab` 寫死舊磁碟 UUID 讓 Snapshot 還原後開不了機。只有在需要特定 Oracle 版本或功能、授權模式不適合 Managed Service、有特殊 OS 需求，或已有成熟 DBA 團隊與流程時，才值得自管；否則應優先評估 Managed Service，例如 [Amazon RDS for Oracle](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/CHAP_Oracle.html)，也可以參考[為什麼你該考慮使用 RDS，而不是繼續自建 EC2 維運 Database](/posts/why-you-need-to-adapt-rds-instead-of-self-hosted/)。
 
 很多團隊把系統搬上 AWS 時，第一個直覺是：既然以前在 IDC 裡可以自己裝 Oracle，那在 EC2 上應該也差不多。
 
 開一台機器、掛上磁碟、安裝 Oracle、設定備份，服務就可以開始連線。這個想法看起來很合理，尤其是公司本來就有 DBA，也有一套多年累積下來的維運習慣。
 
-但真正開始做之後，才會發現「把 Oracle 放到 EC2」不是單純把地端主機換成雲端主機而已。
+但真正開始做之後，才會發現「把 Oracle 放到 EC2」不是單純把地端主機換成雲端主機而已。你不是只接手一台資料庫，而是接手一整套資料庫平台的生命週期。
 
-如果沒有用雲端思維重新設計維運方式，而是把地端 IDC 的做法原封不動搬上來，從部署到維運，每一步都會比想像中重。你不是只接手一台資料庫，而是接手一整套資料庫平台的生命週期。
+以下用一個實際案例，依序說明從磁碟規劃、部署、監控、安裝，到上線後的時間、備份與 Patch 問題，每一步為什麼都會比想像中重。
 
 ## 故事背景
 

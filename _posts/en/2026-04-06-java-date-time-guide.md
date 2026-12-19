@@ -8,14 +8,17 @@ categories: [Java]
 tags: [Java]
 keywords: [Java date and time, Java datetime, java.time, Java Date, Java Calendar, SimpleDateFormat, Instant, LocalDate, ZonedDateTime]
 date: 2026-4-6
+last_modified_at: 2026-12-19
 lang: en
 ---
+
+**For new Java code, use the `java.time` package introduced in Java 8 instead of the legacy `Date`, `Calendar`, and `SimpleDateFormat` classes.** The legacy APIs use zero-based months, `Date` is mutable, and `Calendar` and `SimpleDateFormat` are not thread-safe, while most `java.time` types are immutable and have clearly separated responsibilities. Use `Instant` for event timestamps, database values, and logs; `LocalDate` for date-only values such as birthdays; and `ZonedDateTime` when time zone conversion matters. Use `Duration` for time-based differences and `Period` for differences in years, months, and days. When maintaining older systems, `Date.from(instant)` and `date.toInstant()` let you convert between the two APIs and migrate gradually.
 
 If you write software, you already know that date and time handling is one of those topics that looks simple until you actually have to deal with it.
 
 If you work with Java, that feeling is even stronger. In older Java versions, even basic tasks like creating a date, formatting it, or adding a few days could feel more awkward than they should.
 
-This post walks through how Java date and time APIs evolved over time. We will start with the old `Date` API, move through `Calendar` and `SimpleDateFormat`, and then look at the much cleaner `java.time` APIs that most Java developers use today.
+The sections below walk through how Java date and time APIs evolved: the original `Date` API, the Java 1.1 split into `Calendar` and `SimpleDateFormat`, and finally Java 8's `java.time` and when to use each of its core classes.
 
 ## Date
 
@@ -245,7 +248,7 @@ It is designed for `LocalDate` and works well for things like age calculations o
 ```java
 LocalDate today = LocalDate.now();
 LocalDate nextYear = today.plus(Period.ofYears(1));
-int months = Period.between(today, nextYear).getMonths();
+long months = Period.between(today, nextYear).toTotalMonths(); // 12
 ```
 
 ## Quick takeaway

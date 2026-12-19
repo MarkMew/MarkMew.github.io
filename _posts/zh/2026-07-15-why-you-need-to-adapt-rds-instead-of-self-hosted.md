@@ -9,7 +9,10 @@ tags: [RDS, Database, AWS]
 keywords: [RDS, Database, EC2, Self-hosted Database, PITR, RDS Proxy, CloudWatch, AWS Backup]
 lang: zh-TW
 date: 2026-07-15
+last_modified_at: 2026-12-19
 ---
+
+**對多數 Web、內部系統與企業應用來說，應該優先使用 Amazon RDS，而不是在 EC2 上自建資料庫，因為資料庫真正的成本是容量、備份還原、連線、監控與 Patch 的持續維運，而不是 Instance 價格。** RDS 把這些工作從「自己設計並執行」變成「設定策略並驗證結果」：Storage Autoscaling、Automated Backup 與 Point-in-Time Recovery（保存期 0 到 35 天）、RDS Proxy、CloudWatch 與 Enhanced Monitoring、Maintenance Window 以及 Multi-AZ。它不會免除你對規格、告警與還原演練的責任。只有在需要 RDS 不支援的引擎、版本或 Extension、需要 OS 層級權限或高度客製的複寫拓樸，或團隊已有成熟 DBA/SRE 能力且自建能帶來明確收益時，自建才比較合理。
 
 很多團隊一開始使用 AWS 時，會很自然地把資料庫裝在 EC2 上。
 
@@ -28,7 +31,7 @@ date: 2026-07-15
 
 如果這些事情都要自己處理，EC2 上的資料庫就不是一台便宜的 VM，而是一套需要長期投入人力的資料庫平台。
 
-這篇文章不是說「所有資料庫都必須搬到 RDS」。而是想整理：在大多數常見的 Web、內部系統與企業應用場景中，為什麼應該優先考慮 RDS，而不是繼續把資料庫當成一台普通 EC2 來維運。
+這篇文章不是說「所有資料庫都必須搬到 RDS」。以下依序比較自建與 RDS 在成本、容量、備份還原、連線、監控、Patch 與高可用上的差異，最後整理仍適合自建的情況與導入前的檢查表。
 
 ## 自建資料庫最大的成本不是 EC2 費用
 

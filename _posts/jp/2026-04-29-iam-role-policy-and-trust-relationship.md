@@ -7,8 +7,11 @@ categories: [AWS]
 tags: [AWS, IAM, IAM Role]
 keywords: [AWS, IAM, IAM Role, AWS権限, 信頼関係, IAM ポリシー]
 date: 2026-4-29
+last_modified_at: 2026-12-19
 lang: ja
 ---
+
+**IAM Role の権限は 2 つの要素で構成されます。信頼関係（Trust Relationship、信頼ポリシー）は「誰がこのロールを引き受け（Assume）できるか」を、ポリシー（権限ポリシー）は「引き受けた後にどのリソースに対してどの操作ができるか」を決めます。** たとえば信頼ポリシーの `Principal` を `ec2.amazonaws.com` にすれば、EC2 サービスだけがこのロールを引き受けられます。EKS IRSA、GitHub Actions OIDC、クロスアカウントアクセスでは、`Principal` が Federated Provider や別の AWS アカウントになります。どちらか一方だけでは不十分で、信頼関係が厳しくてもポリシーが `Action: *` + `Resource: *` なら危険ですし、ポリシーが厳密でも信頼関係が広すぎれば、引き受けるべきでない Principal に権限を渡してしまいます。
 
 クラウドを始めたばかりのユーザーなら、
 
@@ -23,6 +26,8 @@ AWS が推奨するベストプラクティスを学び始め、
 実際に IAM Role の奥妙さを理解するのに少し時間をかけたら、
 
 これが実に見事な設計だということに気づくでしょう。
+
+以下では、伝統的な Web の権限管理から始めて、信頼関係とポリシーの役割分担、そして IAM Role を設計する前に確認すべき質問を順に見ていきます。
 
 ## 伝統的な Web での権限管理
 

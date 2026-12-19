@@ -3,14 +3,16 @@ layout: post
 title: "Kubernetes Pod Logs 教學：快速查看多個 Pod Logs（kubectl 實戰）"
 description: "用 kubectl logs 查看單一 Pod、容器上次執行紀錄，以及依標籤選取的多個 Pod 日誌，包含持續追蹤與顯示 Pod 名稱的範例。"
 date: 2026-03-12
-last_modified_at: 2026-11-05
+last_modified_at: 2026-12-19
 categories: [K8S]
 tags: [EKS, K8S]
 ---
 
+**要一次查看多個 Pod 的 logs，最實用的做法是用 label selector（例如 `-l app={deployment-name}`）篩出同一個服務的 Pod，再用 `kubectl get pods -o name` 搭配 `xargs` 或 shell loop 逐一執行 `kubectl logs`。** 單一 Pod 用 `kubectl logs -n {namespace} {podname} --tail=100`；Pod 有多個 container 時加 `-c` 指定；遇到 CrashLoopBackOff 則用 `--previous` 查看上一個 container 的 logs。多個 Pod 的輸出混在一起時，建議在每段 logs 前標示 Pod 名稱；若要用 `-f` 同時即時追蹤多個 Pod，`xargs` 必須加上 `-P` 讓指令並行執行，否則只會停在第一個 Pod。`kubectl logs` 本身也支援 `-l` 與 `--prefix`，可以直接輸出多個 Pod 的 logs 並標示來源。[kubectl logs](https://kubernetes.io/docs/reference/kubectl/generated/kubectl_logs/)
+
 在 Kubernetes 除錯時，查看 Pod logs 是最常做的事情之一。如果服務有多個 Pod（例如 Deployment 產生的 replicas），有時會需要一次查看多個 Pod 的 logs。
 
-這篇整理幾個常用的 `kubectl logs` 使用方式。
+以下依序說明單一 Pod 的基本用法、一次查看多個 Pod、用 label 限縮到特定 Deployment，以及標示 Pod 名稱與即時追蹤的寫法。
 
 ---
 
@@ -67,7 +69,7 @@ kubectl get pods -n {namespace} -o name \
   - 先列出所有 Pod
   - 逐一執行 `kubectl logs`
 
-- 輸出類似：
+- 其中 `kubectl get pods -o name` 列出的 Pod 類似：
 
 ```
 pod/api-123
@@ -131,8 +133,10 @@ log line 2
 
 ```bash
 kubectl get pods -n {namespace} -l app={deployment-name} -o name \
-| xargs -I {} sh -c 'kubectl logs -n {namespace} -f {} | sed "s/^/[{}] /"'
+| xargs -P 10 -I {} sh -c 'kubectl logs -n {namespace} -f {} | sed "s/^/[{}] /"'
 ```
+
+`-f` 會持續執行不會結束，而 `xargs` 預設一次只跑一個指令，所以要用 `-P` 指定並行數量（至少要等於 Pod 數），否則只會看到第一個 Pod 的 logs。
 
 輸出會像：
 
@@ -140,6 +144,14 @@ kubectl get pods -n {namespace} -l app={deployment-name} -o name \
 [pod/api-xxx] server started
 [pod/api-yyy] connection opened
 ```
+
+也可以直接讓 `kubectl logs` 依 label 選取 Pod，並用 `--prefix` 標示來源：
+
+```bash
+kubectl logs -n {namespace} -l app={deployment-name} -f --prefix --max-log-requests=10
+```
+
+`--max-log-requests` 預設為 5，Pod 數超過時要調高。
 
 ## 6. 查看 Deployment 使用的 Labels
 

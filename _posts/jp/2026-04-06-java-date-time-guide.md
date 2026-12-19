@@ -7,14 +7,17 @@ categories: [Java]
 tags: [Java]
 keywords: [Java 日付時刻, Java 日付と時刻, Java datetime, java.time, Java Date, Java Calendar, SimpleDateFormat, Instant, LocalDate, ZonedDateTime]
 date: 2026-4-6
+last_modified_at: 2026-12-19
 lang: ja
 ---
+
+**Java で日付・時刻を扱う新しいコードでは、旧来の `Date`、`Calendar`、`SimpleDateFormat` ではなく、Java 8 で導入された `java.time` を使うべきです。** 旧 API は月が 0 始まりで、`Date` は可変オブジェクトであり、`Calendar` と `SimpleDateFormat` はスレッドセーフではありません。一方 `java.time` の多くの型はイミュータブルで、責務も明確に分かれています。イベントの記録時刻、DB への保存、ログには `Instant`、誕生日のように日付だけが必要なら `LocalDate`、タイムゾーン変換が絡むなら `ZonedDateTime` を使い、時間の差分は `Duration`、年・月・日の差分は `Period` で扱います。既存システムでは `Date.from(instant)` と `date.toInstant()` で旧 API と相互変換しながら、段階的に移行できます。
 
 開発をしていると、日付や時刻の扱いは避けて通れません。
 
 ただ、Java を触っていると、この分野は特に面倒だと感じる場面が多いと思います。古いバージョンでは、日付を作るだけでも、表示形式を整えるだけでも、妙に回りくどいコードになりがちでした。
 
-この記事では、Java の日付・時刻 API がどう変わってきたのかを順番に見ていきます。最初の `Date` から、`Calendar` と `SimpleDateFormat` を経て、現在の `java.time` までをまとめて整理します。
+以下では、Java の日付・時刻 API の変遷を順に見ていきます。最初の `Date`、Java 1.1 で役割を分けた `Calendar` と `SimpleDateFormat`、そして Java 8 の `java.time` と各クラスの使い分けです。
 
 ## Date
 
@@ -241,7 +244,7 @@ long seconds = Duration.between(start, end).getSeconds();
 ```java
 LocalDate today = LocalDate.now();
 LocalDate nextYear = today.plus(Period.ofYears(1));
-int months = Period.between(today, nextYear).getMonths();
+long months = Period.between(today, nextYear).toTotalMonths(); // 12
 ```
 
 ## まとめ

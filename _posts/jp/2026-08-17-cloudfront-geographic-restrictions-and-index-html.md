@@ -9,16 +9,17 @@ tags: [AWS, CloudFront, CloudFront Functions, S3, Terraform, Static Website]
 keywords: [AWS, Amazon CloudFront, Geographic Restrictions, Geo Blocking, CloudFront Functions, URI Rewrite]
 lang: ja
 date: 2026-08-17
+last_modified_at: 2026-12-19
 ---
+
+**CloudFront で特定の国からのアクセスだけを許可するには、Geographic restrictions で国コードの Allowlist または Blocklist を設定して distribution 全体に適用し、`/docs` や `/docs/` で `/docs/index.html` を自動で読み込むには、CloudFront Function を `Viewer request` に関連付けて origin に送る前に URI を書き換えます。** Default root object が処理するのはルート `/` だけなので、サブディレクトリのパスには Function による書き換えが必要です。書き換わるのは origin に送る URI だけで、ブラウザのアドレスバーは変わらず、リダイレクトも発生しません。制限されたリクエストには通常 `403 Forbidden` が返されますが、Geographic restrictions は国単位の配信制御でありセキュリティ境界ではないため、機密データには署名付き URL、AWS WAF、認証なども組み合わせてください。
 
 前回の記事では、[Amazon S3 と CloudFront で静的ウェブサイトを構築する方法](/ja/posts/how-to-host-static-website-with-s3-and-cloudfront/)を紹介しました。基本構成ができた後、次のような要件が出てくることがあります。
 
 - 特定の国や地域からだけアクセスを許可したい。
 - ユーザーが `/docs` や `/docs/` を開いたときに、`/docs/index.html` を自動で読み込みたい。
 
-1 つ目の要件には CloudFront の Geographic restrictions を使用できます。2 つ目の要件では、CloudFront Function を作成し、origin にリクエストを送る前に URI を書き換えます。
-
-この 2 つの機能は別の問題を解決します。Geographic restrictions はリクエスト元の国や地域を判定し、Function はリクエストのパスを変更します。
+この 2 つの機能は別の問題を解決します。Geographic restrictions はリクエスト元の国や地域を判定し、Function はリクエストのパスを変更します。以下では、それぞれの Console と Terraform での設定方法、Function のテストとキャッシュの無効化、CloudFront Functions の制限を順に説明します。
 
 ## Geographic restrictions で地域アクセスを制限する
 

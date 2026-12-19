@@ -7,13 +7,16 @@ categories: [Java]
 tags: [Java]
 keywords: [Java 日期時間處理, Java 日期與時間, Java Datetime, java.time, Java Date, Java Calendar, SimpleDateFormat, Instant, LocalDate, ZonedDateTime]
 date: 2026-4-6
+last_modified_at: 2026-12-19
 ---
+
+**Java 處理日期時間，新程式應優先使用 Java 8 起內建的 `java.time`，而不是舊版的 `Date`、`Calendar` 與 `SimpleDateFormat`。** 舊 API 的月份從 0 開始、`Date` 是可變物件，`Calendar` 與 `SimpleDateFormat` 也不是執行緒安全的；`java.time` 的型別大多不可變，職責也切得更清楚。選擇上，記錄事件時間、存資料庫或寫 log 用 `Instant`，只需要日期（如生日）用 `LocalDate`，牽涉時區轉換用 `ZonedDateTime`；計算時間差用 `Duration`，計算年月日差距用 `Period`。維護舊系統時，可以透過 `Date.from(instant)` 與 `date.toInstant()` 和舊 API 互轉，逐步遷移。
 
 身為開發者，大家對「時間處理」這件事應該都不陌生。
 
 但如果你剛好是 Java 開發者，應該特別有感。因為在早期版本裡，光是建立日期、格式化輸出，甚至只是想把時間往後加幾天，都常常寫得又長又彆扭。
 
-所以這篇想做的事情很簡單：把 Java 處理時間的演進重新梳理一遍。從最早期的 `Date`，一路看到後來的 `Calendar`、`SimpleDateFormat`，最後再回到現在大家比較常用的 `java.time`。
+以下依序回顧 Java 處理時間的演進：從最早期的 `Date`，到 Java 1.1 的 `Calendar`、`SimpleDateFormat`，最後是 Java 8 的 `java.time` 與各類別的適用場景。
 
 ## Date
 
@@ -255,7 +258,7 @@ long seconds = Duration.between(start, end).getSeconds();
 ```java
 LocalDate today = LocalDate.now();
 LocalDate nextYear = today.plus(Period.ofYears(1)); // 加 1 年
-int months = Period.between(today, nextYear).getMonths();
+long months = Period.between(today, nextYear).toTotalMonths(); // 12
 ```
 
 ## 快速結論

@@ -3,15 +3,17 @@ layout: post
 title: "Kubernetes Pod Logs 入門：kubectl で複数 Pod のログを素早く確認する方法"
 description: "kubectl logs で単一 Pod、再起動前のコンテナ、ラベルで選んだ複数 Pod のログを確認する方法を、実行例とともに紹介します。"
 date: 2026-03-12
-last_modified_at: 2026-11-05
+last_modified_at: 2026-12-19
 categories: [K8S]
 tags: [EKS, K8S]
 lang: ja
 ---
 
+**複数 Pod の logs をまとめて確認するには、label selector（例：`-l app={deployment-name}`）で同じサービスの Pod を絞り込み、`kubectl get pods -o name` を `xargs` や shell loop に渡して Pod ごとに `kubectl logs` を実行するのが最も実用的です。** 単一 Pod なら `kubectl logs -n {namespace} {podname} --tail=100`、複数 container を持つ Pod では `-c` で指定し、`CrashLoopBackOff` のときは `--previous` で直前の container の logs を確認します。複数 Pod の出力が混ざる場合は、各ブロックに Pod 名を付けるのがおすすめです。`-f` で複数 Pod を同時に追跡するなら、`xargs` に `-P` を付けて並列実行しないと、最初の Pod で止まってしまいます。`kubectl logs` 自体も `-l` と `--prefix` に対応しており、複数 Pod の logs を出力元付きで直接表示できます。[kubectl logs](https://kubernetes.io/docs/reference/kubectl/generated/kubectl_logs/)
+
 Kubernetes でデバッグするとき、Pod logs の確認は最もよく行う作業の 1 つです。サービスに複数 Pod（Deployment の replicas など）がある場合、複数 Pod の logs をまとめて確認したいことがあります。
 
-この記事では、`kubectl logs` のよく使う方法を整理します。
+以下では、単一 Pod の基本的な使い方、複数 Pod の一括確認、label による特定 Deployment への絞り込み、Pod 名の付与とリアルタイム追跡の方法を順に説明します。
 
 ---
 
@@ -68,7 +70,7 @@ kubectl get pods -n {namespace} -o name \
   - まず全 Pod を列挙
   - `kubectl logs` を順番に実行
 
-- 出力例：
+- `kubectl get pods -o name` が列挙する Pod の例：
 
 ```
 pod/api-123
@@ -132,8 +134,10 @@ log line 2
 
 ```bash
 kubectl get pods -n {namespace} -l app={deployment-name} -o name \
-| xargs -I {} sh -c 'kubectl logs -n {namespace} -f {} | sed "s/^/[{}] /"'
+| xargs -P 10 -I {} sh -c 'kubectl logs -n {namespace} -f {} | sed "s/^/[{}] /"'
 ```
+
+`-f` は終了せずに実行し続けますが、`xargs` は既定で 1 つずつコマンドを実行します。そのため `-P` で並列数（Pod 数以上）を指定しないと、最初の Pod の logs しか表示されません。
 
 出力例：
 
@@ -141,6 +145,14 @@ kubectl get pods -n {namespace} -l app={deployment-name} -o name \
 [pod/api-xxx] server started
 [pod/api-yyy] connection opened
 ```
+
+`kubectl logs` に直接 label で Pod を選ばせ、`--prefix` で出力元を付けることもできます：
+
+```bash
+kubectl logs -n {namespace} -l app={deployment-name} -f --prefix --max-log-requests=10
+```
+
+`--max-log-requests` の既定値は 5 なので、Pod がそれより多い場合は引き上げます。
 
 ## 6. Deployment が使う Labels を確認する
 

@@ -11,11 +11,14 @@ keywords: [AWS Secrets Manager, Secrets Store CSI Driver, SecretProviderClass, s
 lang: en
 mermaid: true
 date: 2026-09-11
+last_modified_at: 2026-12-19
 ---
+
+**If your SecretProviderClass defines `secretObjects` but the Secrets Store CSI Driver never creates the Kubernetes Secret, check whether the driver's Helm value `syncSecret.enabled` is still at its default of `false`; setting it to `true` with `helm upgrade --reuse-values --set syncSecret.enabled=true` lets the Secret sync.** This setting belongs to the Secrets Store CSI Driver's Helm values and creates the RBAC needed to sync Kubernetes Secrets. It is not a SecretProviderClass field, and it does not appear as a flag in the driver's container args. Sync is also only triggered when a Pod actually mounts the matching CSI volume, so creating a SecretProviderClass on its own never produces a Secret.
 
 While deploying a service on EKS, I stored the application's sensitive data in AWS Secrets Manager and used the Secrets Store CSI Driver to make it available to Pods. The SecretProviderClass already existed and included `secretObjects`, but the application still reported a missing Secret at startup.
 
-I had expected CSI to create the Kubernetes Secret once I applied the configuration. Eventually, I found that one setting controlling synchronization was still disabled: `syncSecret.enabled`. Updating it allowed the Secret to sync successfully and resolved the issue.
+I had expected CSI to create the Kubernetes Secret once I applied the configuration, but the problem turned out to be the driver's own sync switch. The sections below cover the difference between mounting files and syncing Secrets, how I tracked down the cause, and how to update the Helm setting.
 
 ## Mounting Files and Syncing Secrets Are Separate Features
 
@@ -142,3 +145,10 @@ The official installation documentation also lists `syncSecret.enabled=true` as 
 After updating this setting, with a Pod mounting the corresponding CSI volume, the Kubernetes Secret defined in `secretObjects` was created successfully. That resolved the synchronization issue.
 
 The missing piece was the driver's synchronization setting. The SecretProviderClass defines what to synchronize, the Pod mount triggers data retrieval, and `syncSecret.enabled` provides the permissions needed to synchronize Kubernetes Secrets. Together, they make the data in Secrets Manager available to applications that consume Kubernetes Secrets.
+
+## Conclusion
+
+- Mounting secrets as files in a Pod and syncing them into a Kubernetes Secret are separate features; you only need sync when the application reads environment variables through `secretKeyRef`.
+- The SecretProviderClass `secretObjects` defines what to sync, while the driver's `syncSecret.enabled` provides the RBAC that sync requires. You need both.
+- Check the value with `helm get values <release> -n <namespace> --all`; if it is `false`, enable it with `helm upgrade --reuse-values --set syncSecret.enabled=true`.
+- Sync is only triggered when a Pod mounts the matching CSI volume. A SecretProviderClass on its own does not create a Secret.

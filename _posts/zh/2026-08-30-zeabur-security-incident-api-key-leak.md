@@ -9,18 +9,21 @@ tags: [Zeabur, Security, AI, LiteLLM, API Key]
 keywords: [Zeabur, 資安事件, API 金鑰外洩, LiteLLM, 資安, Security Incident]
 lang: zh-TW
 date: 2026-08-30
+last_modified_at: 2026-12-19
 ---
 
-雲端部署平台 Zeabur 在 8/27 發生資安事件，有人未經授權存取了用於檢索專案環境變數記錄的內部服務憑證，攻擊者用這組憑證拿到部分用戶的環境變數。環境變數根據官方接露的部分，除了 OpenAI、Anthropic 相關 AI 工具的 的 API 金鑰以外，亦包含 GitHub PAT、AWS 相關金鑰。實際上能做到甚麼，仍取決於 key 被授予的權限，有人拿著受害用戶的 key 使用服務，帳單算在原主人頭上。
+**雲端部署平台 Zeabur 於 2026 年 8 月 27 日發生資安事件：有人未經授權存取了用於檢索專案環境變數記錄的內部服務憑證，並用它取得部分用戶的環境變數，外洩內容包含 OpenAI、Anthropic、OpenRouter 的 API 金鑰，以及 GitHub PAT、AWS 相關金鑰、Cloudflare 與 Stripe token。** 已確認有用戶的 AI API key 遭盜用，帳單算在原主人頭上。Zeabur 用戶應立即輪換所有存放在環境變數裡的 key 與密碼（包含資料庫密碼與 JWT Secret），並檢查所有相關服務的用量與帳單；若發現盜用，保留時間、金額、token 用量、來源 IP 等證據提交 Zeabur 客服。調查期間 Zeabur 也暫停了 Zeabur AI Hub，因為其使用的 LiteLLM 出現可疑活動，但是否與本事件有關尚未證實。
+
+攻擊者實際上能做到什麼，仍取決於 key 被授予的權限。以下依序說明事件經過、調查線索、創辦人的處理方式、用戶現在該做的事，以及可以從中學到的資安教訓。
 
 ## 發生了什麼
 * 8/27：Zeabur 內部一組服務憑證被未授權存取
 * 攻擊者利用這組憑證，取得用戶的環境變數
-* 外洩的憑證類型：OpenAI / Anthropic / OpenRouter / GitHub PAT / AWS / Cloudflare / Stripe token (詳細可參考官方狀態頁面：![Zeabur Status Page](https://status.zeabur.com/incident/1037896))
+* 外洩的憑證類型：OpenAI / Anthropic / OpenRouter / GitHub PAT / AWS / Cloudflare / Stripe token (詳細可參考官方狀態頁面：[Zeabur Status Page](https://status.zeabur.com/incident/1037896))
 * 已確認有用戶的 AI API key 被盜用（帳單異常）
 
 ## 調查線索
-官方狀態頁接露 Zeabur AI Hub 服務所使用的 LiteLLM 有可疑活動。正在調查 LiteLLM 的可疑活動是否與此事件有關，雖然尚未證實，為預防起見，並防止任何潛在的進一步影響，Zeabur 將在調查期間暫時中止 Zeabur AI Hub 服務。
+官方狀態頁揭露 Zeabur AI Hub 服務所使用的 LiteLLM 有可疑活動。正在調查 LiteLLM 的可疑活動是否與此事件有關，雖然尚未證實，為預防起見，並防止任何潛在的進一步影響，Zeabur 將在調查期間暫時中止 Zeabur AI Hub 服務。
 
 ## 創辦人怎麼處理
 林沅霖 8/29 在 Threads 上發布相關說明：
@@ -47,6 +50,12 @@ date: 2026-08-30
 
 ### 考慮採用 Federated Authentication（聯合身分驗證）
 近年來，許多平台開始不採用長效金鑰，改以系統對系統之間的聯合身分驗證（Federated Authentication，例如 OIDC）進行授權，透過短效憑證與細緻的信任關係限制使用範圍，可以有效降低金鑰外洩後被盜用的風險
+
+## 結論
+- 這次事件源自一組內部服務憑證遭未授權存取，攻擊者藉此取得部分用戶的環境變數。
+- 存放在 Zeabur 環境變數裡的金鑰與密碼都應立即輪換，並檢查每個相關服務的用量與帳單。
+- 發現盜用時，保留時間、金額、token 用量、來源 IP 等證據提交 Zeabur 客服。
+- 為降低下一次外洩的影響，設定 usage limit 或 budget、遵守最小權限原則，並優先採用 OIDC 等聯合身分驗證的短效憑證。
 
 ## 參考資料
 - [Zeabur Status Page - Incident Report](https://status.zeabur.com/incident/1037896)

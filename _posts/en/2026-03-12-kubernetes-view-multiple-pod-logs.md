@@ -4,15 +4,17 @@ title: "View Logs from Multiple Kubernetes Pods with kubectl"
 
 description: "Use kubectl logs to inspect a single Pod, a previous container run, or several Pods selected by label; includes streaming and pod-name prefixes."
 date: 2026-03-12
-last_modified_at: 2026-11-05
+last_modified_at: 2026-12-19
 categories: [K8S]
 tags: [EKS, K8S]
 lang: en
 ---
 
+**The most practical way to view logs from multiple pods is to select the pods of one service with a label selector (for example `-l app={deployment-name}`), then pipe `kubectl get pods -o name` into `xargs` or a shell loop that runs `kubectl logs` for each pod.** For a single pod, use `kubectl logs -n {namespace} {podname} --tail=100`; add `-c` to pick a container in a multi-container pod, and use `--previous` to read the last container's logs when a pod is in `CrashLoopBackOff`. When output from several pods is mixed together, prefix each block with the pod name. To follow several pods at once with `-f`, `xargs` needs `-P` so the commands run in parallel; otherwise it stays stuck on the first pod. `kubectl logs` itself also accepts `-l` and `--prefix`, which prints logs from multiple pods and labels each line with its source. [kubectl logs](https://kubernetes.io/docs/reference/kubectl/generated/kubectl_logs/)
+
 When debugging in Kubernetes, checking pod logs is one of the most common tasks. If a service has multiple pods (for example, replicas created by a Deployment), you may need to view logs from multiple pods at once.
 
-This post summarizes several practical ways to use `kubectl logs`.
+The sections below cover basic single-pod usage, viewing multiple pods at once, scoping to one Deployment with labels, and adding pod names and real-time streaming.
 
 ---
 
@@ -69,7 +71,7 @@ kubectl get pods -n {namespace} -o name \
   - List all pods first
   - Run `kubectl logs` one by one
 
-- Example output:
+- The pod list from `kubectl get pods -o name` looks like:
 
 ```
 pod/api-123
@@ -133,8 +135,10 @@ If you need real-time streaming:
 
 ```bash
 kubectl get pods -n {namespace} -l app={deployment-name} -o name \
-| xargs -I {} sh -c 'kubectl logs -n {namespace} -f {} | sed "s/^/[{}] /"'
+| xargs -P 10 -I {} sh -c 'kubectl logs -n {namespace} -f {} | sed "s/^/[{}] /"'
 ```
+
+`-f` keeps running and never exits, while `xargs` runs one command at a time by default. Use `-P` to set the number of parallel processes (at least the number of pods); otherwise you only see logs from the first pod.
 
 Output will look like:
 
@@ -142,6 +146,14 @@ Output will look like:
 [pod/api-xxx] server started
 [pod/api-yyy] connection opened
 ```
+
+You can also let `kubectl logs` select pods by label directly and use `--prefix` to mark the source:
+
+```bash
+kubectl logs -n {namespace} -l app={deployment-name} -f --prefix --max-log-requests=10
+```
+
+`--max-log-requests` defaults to 5, so raise it when there are more pods.
 
 ## 6. Check Deployment Labels
 

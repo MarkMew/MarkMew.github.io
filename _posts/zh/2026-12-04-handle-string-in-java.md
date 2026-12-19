@@ -8,9 +8,12 @@ tags: [Java, String, StringUtils, Apache Commons Lang]
 keywords: [Java String, NullPointerException, String.join, StringUtils, Apache Commons Lang3, Java 11, Java 8]
 lang: zh-TW
 date: 2026-12-04
+last_modified_at: 2026-12-19
 ---
 
-程式語言中，字串處理是很常見問題，Java 常被認為是語法較為繁瑣的程式語言，主要不僅變數都是強型別，在字串處理上也比較麻煩，一不小心就會因為 NullPointerException，導致程式中斷，因此這邊主要整理 Java 常見的字串處理方式，早期專案習慣使用 StringUtils，到後 Java 新版的特性，也新增不少方式。
+**Java 比較字串內容要用 `equals()`，不要用 `==`；如果變數可能是 `null`，改用 `Objects.equals(a, b)`，才不會丟出 NullPointerException。** `==` 比較的是參考（記憶體位置），只有字面值剛好都在 String Pool 時才會「看起來可以用」。Java 8 之後，JDK 補上了許多原生方法，例如 `String.join`（Java 8）、`Objects.requireNonNullElse`（Java 9）、`isBlank`、`strip`、`repeat`、`lines`（Java 11）與 `formatted`（Java 15），新專案多半不必再額外引入函式庫。Apache Commons Lang3 的 `StringUtils` 對 `null` 友善，仍適合已經引入它的專案、無法升級到 Java 11 以上的舊系統，或需要大量 null 安全判斷的情境。
+
+程式語言中，字串處理是很常見問題，Java 常被認為是語法較為繁瑣的程式語言，主要不僅變數都是強型別，在字串處理上也比較麻煩，一不小心就會因為 NullPointerException，導致程式中斷。以下依序說明 Java 怎麼比較字串、為什麼不能用 `==`、JDK 原生的常用字串方法，以及早期專案常用的 StringUtils 與現代寫法的對照。
 
 ## 一、Java 怎麼做字串比較
 
@@ -129,7 +132,7 @@ s.strip(); // Java 11
 
 > 早在 Java 1.0 就有 `trim()` 函式，
 > 去掉字串頭尾的空白，
-> 但只處理 ASCII 空白（≤  ），
+> 但只處理 ASCII 空白（≤ U+0020 的字元），
 > 全型空白不會被處理掉，要處理全形空白，還是建議使用 `strip()`
 {: .prompt-info}
 

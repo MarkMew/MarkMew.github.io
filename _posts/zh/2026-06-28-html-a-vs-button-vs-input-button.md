@@ -7,17 +7,14 @@ categories: [HTML]
 tags: [html, button, accessibility]
 keywords: [HTML, a, button, input, accessibility, semantic HTML]
 date: 2026-06-28
+last_modified_at: 2026-12-19
 ---
+
+**前往另一個位置（換頁、改變 URL、跳到錨點或下載檔案）用帶 `href` 的 `a`；在目前頁面執行動作用 `button`；`input type="button"` 只在受限於舊系統或只需要純文字控制項時才考慮。** `button` 不寫 `type` 時預設是 Submit Button，在表單裡可能意外送出表單，所以一般操作要明確寫 `type="button"`。`input` 是 Void Element，文字只能來自 `value` 屬性，無法放圖示或其他子元素。也不要用沒有 `href` 的 `a`、`href="#"` 或 `div` 假裝按鈕，因為會失去原生的語意、鍵盤操作與 `disabled` 支援；先選對 HTML 語意，再用 CSS 決定外觀。
 
 身為網頁開發者，對 `a`、`button`、`input` 這三種 HTML 元素應該都不陌生。透過 CSS，它們都能做出相似的按鈕外觀，但外表相同，不代表用途也相同。
 
-它們的差異不只在能不能放圖片，還包括內容來源、預設行為、HTML 語意、CSS 彈性，以及 Accessibility（無障礙）。
-
-先記住最重要的判斷原則：
-
-> **前往另一個位置用 `a`，執行一個動作用 `button`。**
-
-至於 `input type="button"`，它同樣可以執行動作，但內容與樣式彈性較低。大多數新程式若沒有特殊限制，通常優先使用 `button`。
+以下依序從可容納的內容、內容來源、預設行為、HTML 語意、CSS 彈性與 Accessibility（無障礙）六個面向比較三者的差異，最後整理一套選擇流程。
 
 ## 快速比較
 

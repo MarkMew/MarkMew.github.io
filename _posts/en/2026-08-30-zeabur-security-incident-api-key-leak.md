@@ -10,14 +10,17 @@ tags: [Zeabur, Security, AI, LiteLLM, API Key]
 keywords: [Zeabur, Security Incident, API Key Leak, LiteLLM, Security]
 lang: en
 date: 2026-08-30
+last_modified_at: 2026-12-19
 ---
 
-On August 27, the cloud deployment platform Zeabur suffered a security incident: an unauthorized party gained access to an internal service credential used to retrieve project environment variable records, and used it to obtain some users' environment variables. According to what Zeabur disclosed, the exposed environment variables included API keys for AI tools such as OpenAI and Anthropic, as well as GitHub PATs and AWS-related credentials. What an attacker can actually do with a leaked key depends on the permissions granted to it — in this case, some victims' keys were used by attackers, with the resulting bills charged to the original account owners.
+**On August 27, 2026, an unauthorized party accessed an internal Zeabur service credential used to retrieve project environment variable records and used it to obtain some users' environment variables, exposing OpenAI, Anthropic, and OpenRouter API keys, GitHub PATs, AWS-related credentials, and Cloudflare and Stripe tokens.** Some users' AI API keys have already been abused, with the charges billed to the original account owners. If you use Zeabur, immediately rotate every key and password stored in its environment variables (including database passwords and JWT secrets) and check usage and billing for every related service; if you find abuse, keep evidence such as timestamps, amounts, token usage, and source IPs and submit it to Zeabur support. Zeabur has also suspended Zeabur AI Hub while it investigates suspicious activity on LiteLLM, which has not been confirmed as related to the incident.
+
+What an attacker can actually do with a leaked key depends on the permissions granted to it. The sections below cover what happened, the investigation leads, the founder's response, what users should do now, and the lessons learned.
 
 ## What happened
 * Aug 27: An internal Zeabur service credential was accessed without authorization
 * The attacker used this credential to obtain users' environment variables
-* Types of leaked credentials: OpenAI / Anthropic / OpenRouter / GitHub PAT / AWS / Cloudflare / Stripe tokens (see the official status page for details: ![Zeabur Status Page](https://status.zeabur.com/incident/1037896))
+* Types of leaked credentials: OpenAI / Anthropic / OpenRouter / GitHub PAT / AWS / Cloudflare / Stripe tokens (see the official status page for details: [Zeabur Status Page](https://status.zeabur.com/incident/1037896))
 * It has been confirmed that some users' AI API keys were abused (unusual billing)
 
 ## Investigation leads
@@ -48,6 +51,12 @@ Since the rise of cloud computing, platforms have repeatedly urged following the
 
 ### Consider Federated Authentication
 In recent years, many platforms have moved away from long-lived keys toward system-to-system Federated Authentication (e.g., OIDC), which uses short-lived credentials and fine-grained trust relationships to restrict access scope. This can significantly reduce the risk of abuse after a credential leak.
+
+## Conclusion
+- The incident began with unauthorized access to a single internal service credential, which gave the attacker some users' environment variables.
+- Rotate every key and password stored in Zeabur environment variables, and check usage and billing for each related service.
+- If you find abuse, keep timestamps, amounts, token usage, and source IPs as evidence and submit them to Zeabur support.
+- To limit the impact of the next leak, set usage limits or budgets, follow the principle of least privilege, and prefer short-lived credentials through federated authentication such as OIDC.
 
 ## References
 - [Zeabur Status Page - Incident Report](https://status.zeabur.com/incident/1037896)

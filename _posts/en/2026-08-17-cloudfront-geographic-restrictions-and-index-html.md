@@ -10,16 +10,17 @@ tags: [AWS, CloudFront, CloudFront Functions, S3, Terraform, Static Website]
 keywords: [AWS, Amazon CloudFront, Geographic Restrictions, Geo Blocking, CloudFront Functions, URI Rewrite]
 lang: en
 date: 2026-08-17
+last_modified_at: 2026-12-19
 ---
+
+**To allow only specific countries in CloudFront, use Geographic restrictions with an allowlist or blocklist of country codes, which applies to the whole distribution; to make `/docs` or `/docs/` load `/docs/index.html`, associate a CloudFront Function with the `Viewer request` event and rewrite the URI before the request reaches the origin.** The Default root object only covers the root `/`, so subdirectory paths need the Function. It changes only the URI sent to the origin, so the address bar stays the same and no redirect occurs. Blocked requests usually receive `403 Forbidden`, but Geographic restrictions are a country-level distribution control, not a security boundary, so protect sensitive content with signed URLs, AWS WAF, or authentication as well.
 
 The [previous article covered how to host a static website with Amazon S3 and CloudFront](/en/posts/how-to-host-static-website-with-s3-and-cloudfront/). After setting up the basic architecture, there are two common requirements:
 
 - Allow access only from specific countries or regions.
 - Automatically load `/docs/index.html` when a user opens `/docs` or `/docs/`.
 
-The first requirement can be handled with CloudFront Geographic restrictions. For the second, create a CloudFront Function and use it to rewrite the URI before the request is sent to the origin.
-
-These features solve different problems: Geographic restrictions determine where a request comes from, while the Function adjusts the request path.
+These features solve different problems: Geographic restrictions determine where a request comes from, while the Function adjusts the request path. The sections below cover how to configure each one in the Console and with Terraform, how to test the Function and invalidate the cache, and the limits of CloudFront Functions.
 
 ## Restrict Geographic Access with Geographic restrictions
 

@@ -8,8 +8,11 @@ categories: [database]
 tags: [primary key, uuid, Database]
 keywords: [primary key, database primary key, primary key design, auto increment, UUID, natural key, surrogate key, database design, database schema]
 date: 2026-4-13
+last_modified_at: 2026-12-19
 lang: en
 ---
+
+**Use a surrogate key with no business meaning as the primary key: an auto increment ID for a monolith with a single database, or a UUID for distributed or multi-service systems that need to create IDs before writing to the database.** Natural keys such as Social Security numbers or phone numbers are a poor fit even when they are unique, because string indexes are less efficient, they expose personal data in URLs and logs, and a business rule change can ripple through every foreign key. Keep business fields that must be unique in a separate column with a unique constraint. If you use UUIDs, time-ordered v7 is friendlier to indexes than random v4; if you worry about guessable auto increment IDs, expose a separate public ID, and rely on backend authorization checks for real security.
 
 When you first start designing a database, one question comes up very quickly: what should you use as the primary key?
 
@@ -19,7 +22,7 @@ For example, if every person has a unique Social Security number, could you just
 
 That is where the real discussion starts, because "can be used as a primary key" and "is a good primary key" are not the same thing.
 
-This article walks through the most common primary key choices and the trade-offs behind each one.
+The sections below start from that distinction and cover why business fields make poor primary keys, the trade-offs of auto increment IDs and UUIDs, UUID collision risk, and how to keep auto increment IDs from being guessed.
 
 ## Are business-generated values a good fit for primary keys?
 
@@ -107,7 +110,7 @@ You can think about it from three angles.
 
 Using UUID v4 as the common example, you get around $2^{122}$ possible combinations, which is about $5.3 \times 10^{36}$.
 
-That number is so large that even if you generated a billion UUIDs every second for 100 years, the chance of a collision would still be negligible.
+That number is so large that if you generated a billion UUIDs every second, it would take about 85 years before the chance of even one collision reached 50%. Real systems generate far fewer, so the collision probability is negligible.
 
 #### 2. If duplicates happen in the real world, what usually causes them?
 

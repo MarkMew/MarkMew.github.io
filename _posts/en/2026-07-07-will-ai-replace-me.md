@@ -9,13 +9,16 @@ tags: [AI]
 keywords: [AI, Generative AI]
 lang: en
 date: 2026-07-07
+last_modified_at: 2026-12-19
 ---
+
+**AI is more likely to replace tasks than entire jobs: the work that gets automated first is work that can be broken into a standard process, repeated consistently, and verified easily.** For work that is highly customized and involves expertise, business context, trade-offs, and accountability, AI is more likely to act as an assistant than a complete replacement in the near term. Engineers and creative professionals feel the impact strongly because templated code and first drafts are the easiest things to hand to AI, but clarifying requirements, judging quality, and accepting final responsibility still require people. Companies also should not adopt AI just because it is popular; they should first define the problem, how results will be verified, and who is responsible, and watch for gaps in talent and knowledge and for ambiguous requirements.
 
 Almost every month or quarter brings a new AI model. As we watch these models solve increasingly complex problems, it is difficult not to be impressed by their rapid progress—and equally difficult not to wonder: **Will AI replace my job?**
 
 A few years ago, the technology industry was talking about cloud computing, followed by big data. Now the focus has shifted to AI. The difference is that this wave of AI is no longer an idea confined to movies or an internal technology initiative for businesses. It has already entered the workplace and everyday life.
 
-This article presents my observations from several angles: what AI is likely to replace, what it is less likely to replace, whether companies genuinely need to adopt it, and how we should approach living and working alongside it.
+The sections below present my observations from several angles: what AI is likely to replace, what it is less likely to replace, whether companies genuinely need to adopt it, what risks adoption brings, and how we should approach living and working alongside it.
 
 ## Will AI Replace My Job?
 
@@ -136,6 +139,14 @@ AI can help us organize information, produce first drafts, explore alternatives,
 The most important skill is not simply knowing how to operate a particular AI tool. It is knowing when to use it, when not to use it, and how to maintain independent judgment about its output.
 
 AI may replace some of the tasks we perform, but it does not necessarily replace people who can define problems, make trade-offs, and accept responsibility. Instead of repeatedly asking, “Will AI replace me?”, it may be more useful to examine the value we provide: are we merely repeating a process, or are we contributing understanding, judgment, and accountability that AI cannot exercise independently?
+
+## Conclusion
+
+- AI is more likely to replace tasks that can be clearly described, repeated, and easily verified than entire jobs.
+- People who can define problems, handle exceptions, make trade-offs, and accept responsibility remain hard to replace in the near term.
+- Whether to adopt AI should depend on whether it solves the problem better than rules, scripts, or existing tools, not on how popular it is.
+- Before adopting AI, decide what problem it solves, what a wrong result would cost, and who verifies the output, and deliberately preserve ways for people to learn and pass on knowledge.
+- The right attitude toward AI is to accept it and embrace it, but not to follow it blindly.
 
 ---
 

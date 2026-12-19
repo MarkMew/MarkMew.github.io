@@ -8,7 +8,10 @@ tags: [Scrum, Agile]
 keywords: [Scrum, Agile, Scrum Master, Sprint, MVP]
 lang: en
 date: 2026-07-02
+last_modified_at: 2026-12-19
 ---
+
+**Scrum usually feels inefficient not because there are too few meetings, but because the company adopted the ceremonies, such as the Daily Scrum, Sprints, and a board, without changing how authority, decisions, and delivery actually work.** The most common anti-patterns are a Scrum Master who also controls performance reviews, a manager who turns the Daily Scrum into roll call, a Product Owner who cannot set priorities, an MVP that is demonstrated but never released, a team that cannot create an Increment together, Sprints so short that only meetings remain, and Velocity used as a KPI. Scrum does not make a team faster by itself; it uses transparency, inspection, and adaptation to expose existing problems sooner, and it only works when the organization is willing to change authority, team boundaries, and delivery practices. If the work is mostly unrelated, independent requests, Kanban may fit better, and when requirements are clear and change is limited, waterfall is not necessarily worse.
 
 Scrum is a lightweight framework for addressing complex problems.
 
@@ -27,7 +30,7 @@ However, many companies adopt only the appearance of Scrum:
 
 All the ceremonies are there, but delivery does not get faster. There are simply more meetings.
 
-The problem is usually not that the team is "not Agile enough." The company has renamed its process without changing how authority, decisions, and delivery actually work.
+The sections below first review how Scrum is structured according to the 2020 Scrum Guide, then walk through the most common anti-patterns in companies, and finally list the questions to answer before adopting Scrum.
 
 ## How Scrum Is Structured
 

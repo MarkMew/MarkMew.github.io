@@ -9,17 +9,14 @@ tags: [html, button, accessibility]
 keywords: [HTML, a, button, input, accessibility, semantic HTML]
 lang: en
 date: 2026-06-28
+last_modified_at: 2026-12-19
 ---
+
+**Use an `a` with `href` to go somewhere (another page, a URL change, an in-page anchor, or a download), use `button` to perform an action on the current page, and consider `input type="button"` only for legacy systems or a plain-text-only control.** A `button` without a `type` defaults to a submit button and can submit a form by accident, so write `type="button"` for ordinary actions. An `input` is a void element whose label comes only from its `value` attribute, so it cannot hold icons or other child elements. Do not fake buttons with an `a` without `href`, `href="#"`, or a `div`, because you lose native semantics, keyboard support, and `disabled`; pick the right HTML semantics first, then use CSS for the look.
 
 As web developers, we are all familiar with the `a`, `button`, and `input` HTML elements. CSS can make all three look like buttons, but a similar appearance does not mean they serve the same purpose.
 
-Their differences go beyond whether they can contain an image. They also differ in where their content comes from, their default behavior, HTML semantics, CSS flexibility, and accessibility.
-
-Start with the most important rule:
-
-> **Use `a` to go somewhere. Use `button` to do something.**
-
-An `input type="button"` can also perform an action, but it offers less flexibility in content and styling. Unless a project has a specific constraint, `button` is usually the better choice for new code.
+The sections below compare the three across six areas (allowed content, content source, default behavior, HTML semantics, CSS flexibility, and accessibility) and finish with a decision flow.
 
 ## Quick Comparison
 

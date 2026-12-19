@@ -8,9 +8,12 @@ tags: [AWS WAF, AWS Shield, Web ACL, Managed Rules, WCU]
 keywords: [AWS WAF Web ACL, AWS Shield, ALB WAF, API Gateway WAF, AWS Managed Rules, OWASP Top 10, WordPress Rule Set, WCU]
 lang: zh-TW
 date: 2026-11-07
+last_modified_at: 2026-12-19
 ---
 
-WAF & Shield 是 AWS 安全防護中的產品，其底下 AWS WAF 專門抵禦應用程式的攻擊，也有 AWS Shield 用來抵禦網路層和傳輸層的攻擊。很多人總以為，安全防護產品必然是貴且高不可攀，事實上如果為應用程式搭配 AWS WAF 是能夠簡單且快速達成安全防護的產品。傳統上，我們在地端使用防火牆的時候，都是需要接在數據機上，所有的網路流量都需要過行火牆，防火牆的規則一旦沒有設置好，將造成公司內網路全斷，亦或是無法達到抵禦效果，這類的變更往往需要比較長的陣痛期且缺乏測試環境可應用，而 AWS WAF & Shield 則是屬於非侵入式，採用的是與資源關聯的方式，來將流量轉送至防火牆，有關連到的資源才會採用規則，未關連到的則不受影響，方便先關聯到測試環境，待服務運作及測試妥當後，再關聯到正式環境的資源，可說是相當方便。
+**AWS WAF 的 Web ACL 是一組檢查規則，關聯到 ALB、API Gateway REST API Stage 或 CloudFront distribution 後，WAF 會在請求到達應用程式前，依規則放行、阻擋或只計數（Count）HTTP(S) 請求。** 一般網站可以從 AWS Managed Rules 的 Core Rule Set（700 WCU）開始，再依網站架構評估 Known Bad Inputs（200 WCU）或 WordPress 規則組（100 WCU）。每個 Web ACL 最多可用 5,000 WCU，其中 1,500 WCU 包含在基本價格內，但 WAF 並不免費，Web ACL、規則與請求量都會計費。新規則建議先在測試環境以 Count 觀察，確認不影響正常請求後再改成 Block。
+
+WAF & Shield 是 AWS 安全防護中的產品，其底下 AWS WAF 專門抵禦應用程式的攻擊，也有 AWS Shield 用來抵禦網路層和傳輸層的攻擊。很多人總以為，安全防護產品必然是貴且高不可攀，事實上如果為應用程式搭配 AWS WAF 是能夠簡單且快速達成安全防護的產品。傳統上，我們在地端使用防火牆的時候，都是需要接在數據機上，所有的網路流量都需要經過防火牆，防火牆的規則一旦沒有設置好，將造成公司內網路全斷，亦或是無法達到抵禦效果，這類的變更往往需要比較長的陣痛期且缺乏測試環境可應用，而 AWS WAF & Shield 則是屬於非侵入式，採用的是與資源關聯的方式，來將流量轉送至防火牆，有關聯到的資源才會採用規則，未關聯到的則不受影響，方便先關聯到測試環境，待服務運作及測試妥當後，再關聯到正式環境的資源，可說是相當方便。以下依序說明 Web ACL 是什麼、要關聯到哪些資源、AWS 現成規則怎麼選、WCU 與費用怎麼看，以及如何用 Terraform 建立。
 
 ## Web ACL 到底是什麼？
 

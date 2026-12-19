@@ -10,7 +10,10 @@ tags: [RDS, Database, AWS]
 keywords: [RDS, Database, EC2, Self-hosted Database, PITR, RDS Proxy, CloudWatch, AWS Backup]
 lang: en
 date: 2026-07-15
+last_modified_at: 2026-12-19
 ---
+
+**For most web, internal, and enterprise applications, you should start with Amazon RDS instead of self-hosting a database on EC2, because the real cost of a database is ongoing operations (capacity, backup and restore, connections, monitoring, and patching), not the instance price.** RDS turns that work from "design and run it yourself" into "set the policy and verify the result": Storage Autoscaling, Automated Backup with Point-in-Time Recovery (0 to 35 days of retention), RDS Proxy, CloudWatch and Enhanced Monitoring, Maintenance Windows, and Multi-AZ. It does not remove your responsibility for sizing, alerting, and restore drills. Self-hosting still makes sense when you need an engine, version, or extension RDS does not support, OS-level access or a highly customized replication topology, or when your team already has mature DBA/SRE practices that deliver a clear benefit.
 
 When many teams first start using AWS, it feels natural to install the database on EC2.
 
@@ -29,7 +32,7 @@ The hard part is continuous operation:
 
 If you have to handle all of these things yourself, a database on EC2 is no longer just a cheap VM. It becomes a database platform that requires long-term operational effort.
 
-This article is not saying that "all databases must be moved to RDS." Rather, it aims to explain why, in most common web, internal system, and enterprise application scenarios, you should consider RDS first instead of continuing to operate a database as if it were just an ordinary EC2 instance.
+This article is not saying that "all databases must be moved to RDS." The sections below compare self-hosting and RDS on cost, capacity, backup and restore, connections, monitoring, patching, and high availability, then cover when self-hosting still fits and what to check before adopting RDS.
 
 ## The Biggest Cost of a Self-Hosted Database Is Not the EC2 Bill
 

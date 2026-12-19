@@ -9,16 +9,17 @@ tags: [AWS, CloudFront, CloudFront Functions, S3, Terraform, Static Website]
 keywords: [AWS, Amazon CloudFront, Geographic Restrictions, Geo Blocking, CloudFront Functions, URI Rewrite]
 lang: zh-TW
 date: 2026-08-17
+last_modified_at: 2026-12-19
 ---
+
+**要讓 CloudFront 只允許特定國家存取，使用 Geographic restrictions 設定國家代碼的 Allowlist 或 Blocklist，套用到整個 distribution；要讓 `/docs` 或 `/docs/` 自動載入 `/docs/index.html`，則建立 CloudFront Function 並關聯到 `Viewer request`，在請求送往 origin 前改寫 URI。** Default root object 只處理根目錄 `/`，子資料夾路徑需要靠 Function 改寫；Function 改的是送往 origin 的 URI，瀏覽器網址列不變，也不會發生 redirect。被限制的請求通常會收到 `403 Forbidden`，但 Geographic restrictions 只是國家層級的內容分發限制，不是安全邊界，保護敏感資料仍需搭配簽名 URL、AWS WAF 或登入驗證。
 
 上一篇文章介紹了[如何使用 Amazon S3 搭配 CloudFront 架設靜態網站](/posts/how-to-host-static-website-with-s3-and-cloudfront/)。完成基本架構後，還有兩個常見需求：
 
 - 只允許特定國家或地區的使用者存取網站。
 - 使用者開啟 `/docs` 或 `/docs/` 時，自動載入 `/docs/index.html`。
 
-第一個需求可以使用 CloudFront 的 Geographic restrictions；第二個需求則可以使用 CloudFront Functions，在請求送往 origin 前改寫 URI。
-
-這兩項功能處理的是不同問題：Geographic restrictions 負責判斷請求來源的國家或地區，CloudFront Functions 則負責調整請求路徑。
+這兩項功能處理的是不同問題：Geographic restrictions 負責判斷請求來源的國家或地區，CloudFront Functions 則負責調整請求路徑。以下依序說明兩者在 Console 與 Terraform 的設定方式、Function 的測試與快取失效，以及 CloudFront Functions 的限制。
 
 ## 使用 Geographic restrictions 限制區域存取
 

@@ -8,7 +8,10 @@ tags: [Scrum, Agile]
 keywords: [Scrum, Agile, Scrum Master, Sprint, MVP]
 lang: zh-TW
 date: 2026-07-02
+last_modified_at: 2026-12-19
 ---
+
+**Scrum 跑得沒效率，通常不是會議不夠多，而是公司只導入了 Daily Scrum、Sprint 與看板這些儀式，卻沒有改變原本的權責、決策與交付方式。** 最常見的反模式包括：Scrum Master 同時握有考核權、主管把 Daily Scrum 當點名、Product Owner 沒有排序權、MVP 只 Demo 不上線、團隊技能無法共同完成 Increment、Sprint 短到只剩會議，以及把 Velocity 當成 KPI。Scrum 本身不會讓團隊變快，它只是透過透明、檢視與調整讓既有問題更早浮現，組織願意調整權責、團隊邊界與交付流程，它才會發揮作用。如果工作多是彼此獨立的零散請求，Kanban 可能更合適；需求明確、變動有限時，瀑布式開發也不一定比較差。
 
 Scrum 是一套用來處理複雜問題的輕量級框架。
 
@@ -27,7 +30,7 @@ Scrum 的概念在 1990 年代逐漸成形，第一版 Scrum Guide 則於 2010 �
 
 所有儀式都做了，交付速度卻沒有變快，會議反而更多。
 
-問題通常不是團隊「不夠 Agile」，而是公司只換了流程名稱，沒有改變原本的權責、決策與交付方式。
+以下先依 2020 Scrum Guide 回顧 Scrum 的基本組成，再整理企業最常見的反模式，以及導入 Scrum 前該先確認的問題。
 
 ## Scrum 的組成
 

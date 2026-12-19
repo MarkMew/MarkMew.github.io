@@ -7,7 +7,10 @@ categories: [AWS]
 tags: [AWS, IAM, IAM Role]
 keywords: [AWS, IAM, IAM Role]
 date: 2026-4-29
+last_modified_at: 2026-12-19
 ---
+
+**IAM Role 的權限由兩部分組成：Trust Relationship（信任政策）決定「誰可以 Assume 這個 Role」，Policy（權限政策）決定「Assume 之後能對哪些資源做哪些操作」。** 例如信任政策的 `Principal` 設成 `ec2.amazonaws.com`，就只有 EC2 服務能扮演這個 Role；EKS IRSA、GitHub Actions OIDC 或跨帳號存取，則把 `Principal` 換成 Federated Provider 或其他 AWS Account。兩者缺一不可：Trust Relationship 再嚴格，Policy 給了 `Action: *` 加 `Resource: *` 依然危險；Policy 再精準，Trust Relationship 設得太寬，也會讓不該進來的 Principal 拿到權限。
 
 初學雲端的使用者，
 
@@ -22,6 +25,8 @@ date: 2026-4-29
 實際上花一些時間了解 IAM Role 的箇中奧妙後，
 
 確實會發現這是個獨具巧思的設計。
+
+以下先從傳統 Web 的權限管理談起，再拆解 Trust Relationship 與 Policy 的分工，以及設計 IAM Role 時建議先問的問題。
 
 ## 傳統 Web 中的權限管理
 

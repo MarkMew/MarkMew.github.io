@@ -6,7 +6,10 @@ author: Mark_Mew
 tags: [Docker, network]
 keywords: [Docker, network, localhost, 127.0.0.1, 0.0.0.0]
 date: 2026-06-27
+last_modified_at: 2026-12-19
 ---
+
+**VM 裡的 Server 已啟動、Host 瀏覽器卻連不到，最常見的原因是 Server 綁定在 `127.0.0.1`，只接受 VM 自己的連線；Host 的 localhost 不是 VM 的 localhost，所以要讓 Server 監聽 `0.0.0.0`，並確保 Host 在網路上真的到得了 VM。** `0.0.0.0` 只解決「監聽（Bind）」的問題，瀏覽器不應該連 `0.0.0.0`，而是要連 VM 實際可到達的位址。NAT 模式需要設定 Port Forwarding（例如 Vagrant 的 `forwarded_port`），Host-Only 或 Bridged 模式則用 `ip addr` 查到的 VM IP 連線，同時 VM 與 Host 的防火牆都要放行該 Port。Docker 也是同樣道理：即使有 `-p 5000:5000`，Container 內的程式仍必須監聽 `0.0.0.0`。
 
 一直以來，我習慣在自己的電腦裡建立 VM，並在 VM 中進行開發。這麼做主要是為了維持開發環境與資源配置的一致性：只要為每台 VM 配置相近的 CPU 與 Memory，就能降低不同電腦效能差異造成的影響。
 
@@ -18,7 +21,7 @@ date: 2026-06-27
 
 > 把 `127.0.0.1` 改成 `0.0.0.0` 就好了。
 
-這個做法經常有效，但真正的原因是什麼？為什麼改一個位址就能連線？這篇文章會從基礎觀念開始，說明 `localhost`、`127.0.0.1`、`0.0.0.0` 的差異，以及它們在 VM 和 Docker 中扮演的角色。
+這個做法經常有效，但為什麼改一個位址就能連線？以下從基礎觀念開始，依序說明 `localhost`、`127.0.0.1`、`0.0.0.0` 的差異、VM 網路模式的影響、Docker 的情況，以及連不到時的排查順序。
 
 ## 先說結論
 

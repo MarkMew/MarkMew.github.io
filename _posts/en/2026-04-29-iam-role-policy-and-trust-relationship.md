@@ -7,8 +7,11 @@ categories: [AWS]
 tags: [AWS, IAM, IAM Role]
 keywords: [AWS, IAM, IAM Role, AWS permission, trust relationship, IAM policy]
 date: 2026-4-29
+last_modified_at: 2026-12-19
 lang: en
 ---
+
+**An IAM Role's permissions come from two parts: the Trust Relationship (trust policy) decides who can assume the role, and the Policy (permissions policy) decides which actions the role can perform on which resources once assumed.** For example, a trust policy with `Principal` set to `ec2.amazonaws.com` lets only the EC2 service assume the role; for EKS IRSA, GitHub Actions OIDC, or cross-account access, the `Principal` becomes a Federated Provider or another AWS Account. You need both to be right: a strict Trust Relationship is still dangerous if the Policy grants `Action: *` with `Resource: *`, and a tightly scoped Policy still leaks access if the Trust Relationship lets the wrong Principals in.
 
 If you're new to cloud computing,
 
@@ -23,6 +26,8 @@ and try to execute everything using roles—that is, IAM Roles.
 After spending some time understanding the intricacies of IAM Role,
 
 you'll realize it's actually a brilliantly designed system.
+
+The sections below start with permission management in traditional web systems, then break down how Trust Relationship and Policy divide the work, and the questions to ask before designing an IAM Role.
 
 ## Permission Management in Traditional Web
 
