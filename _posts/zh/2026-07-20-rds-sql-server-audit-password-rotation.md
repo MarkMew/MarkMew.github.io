@@ -9,7 +9,10 @@ tags: [Database, RDS, SQL Server]
 keywords: [Database, AWS, RDS, SQL Server, SQL Server Audit, Secrets Manager, Password Rotation]
 lang: zh-TW
 date: 2026-07-20
+last_modified_at: 2026-12-19
 ---
+
+**要在 RDS for SQL Server 開啟稽核，先在 DB instance 使用的 Option Group 加入 `SQLSERVER_AUDIT`，並指定一個能寫入 S3 bucket 的 IAM Role，再到 SQL Server 內建立 server audit 與 audit specification；要輪替 master 密碼，則把 master user 的憑證改由 AWS Secrets Manager 以 RDS 代管的方式管理。** Option 只負責讓 RDS 把 audit file 上傳到 S3，實際要記錄哪些事件仍由 SQL Server 的 audit specification 決定，其中 `FILEPATH` 必須是 `D:\rdsdbdata\SQLAudit`，`MAXSIZE` 必須介於 2 MB 到 50 MB。加入這個 Option 不需要重開機，但在 Multi-AZ 架構下，server audit 不會自動複寫到 secondary，failover 後必須重新建立。改用 Secrets Manager 後，RDS 會自動產生 master 密碼、存成 secret，並在每次輪替時同步更新資料庫端，預設每七天輪替一次。
 
 前一篇 [AWS SQL Server 建置教學：從建立到連線的一次完整實作](/posts/how-to-set-up-rds-sql-server/) 已經把 RDS for SQL Server 的基礎建置流程跑過一次，包含 Subnet Group、Parameter Group、Option Group、S3、IAM、備份還原與連線測試。
 
@@ -20,7 +23,7 @@ date: 2026-07-20
 - 誰在什麼時間做了哪些資料庫操作，是否能留下可追蹤的稽核紀錄。
 - 資料庫密碼是否仍然靠人工保存、人工更新，或已經納入可管理的輪替流程。
 
-這篇就延續上一篇的 SQL Server RDS，補上兩個常見的進階設定：SQL Server Audit 與 master user password rotation。
+以下就延續上一篇的 SQL Server RDS，依序說明這兩個常見的進階設定：SQL Server Audit 與 master user password rotation。
 
 ## 稽核設定
 

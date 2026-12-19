@@ -7,7 +7,10 @@ categories: [AWS, Systems Manager]
 tags: [AWS, EC2, IAM, SSM]
 keywords: [AWS Systems Manager, Session Manager, EC2]
 date: 2026-5-2
+last_modified_at: 2026-12-19
 ---
+
+**要用 AWS Systems Manager 管理 EC2，需要讓 EC2 綁定含有 `AmazonSSMManagedInstanceCore` 政策的 IAM Role、確認 `SSM Agent` 正常執行，並允許 outbound TCP 443 連到 Systems Manager 端點；完成後 EC2 就會成為受管節點，可以透過 Session Manager 連線，不需要開放 SSH 或 RDP Port。** 若 EC2 位於沒有 NAT 的私有子網，需要建立 `ssm`、`ssmmessages`、`ec2messages` 三個 Interface VPC Endpoint。用 `aws ssm describe-instance-information` 看到 `PingStatus` 為 `Online`，就代表設定完成。Systems Manager 大多數功能沒有額外費用，成本主要來自 CloudWatch Logs、VPC Endpoint、KMS 等搭配服務。
 
 在做地端虛擬化管理的時候，
 
@@ -32,6 +35,8 @@ date: 2026-5-2
 但如果你要對政策、指令、系統狀況有更高能見度，
 
 `Systems Manager` 會是非常實用的管理工具。
+
+以下依序說明前置準備、設定步驟、Session Manager 連線方式與常見問題排查。
 
 ## 甚麼是 Systems Manager
 

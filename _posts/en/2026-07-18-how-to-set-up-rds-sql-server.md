@@ -10,13 +10,16 @@ tags: [Database, RDS, SQL Server]
 keywords: [Database, AWS, RDS, SQL Server]
 lang: en
 date: 2026-07-18
+last_modified_at: 2026-12-19
 ---
+
+**To set up Amazon RDS for SQL Server, create a DB subnet group with private subnets in at least two Availability Zones and a DB parameter group matching the engine version, then create the DB instance in the console or with Terraform, choosing the edition, instance class, storage, backups, maintenance window, and a Security Group that allows port `1433` only from necessary sources, and finally connect to the endpoint with the master user.** If you need native `.bak` backup and restore through S3, also add the `SQLSERVER_BACKUP_RESTORE` option to an option group, pointing it to an IAM role that RDS can assume and that can access an S3 bucket in the same Region. Express Edition on a small `db.t3` class is enough for development or testing, but it does not support Multi-AZ, so production needs an edition and size chosen from real workload data. The master user is not a full `sysadmin`, so many DBA tasks run through the `msdb.dbo.rds_*` stored procedures instead.
 
 SQL Server is a common relational database choice in enterprise systems. In on-premises environments or virtual machines, a DBA or system administrator usually installs SQL Server, tunes the operating system, plans backups, configures monitoring, and then hands the database over to applications.
 
 On AWS, you do not necessarily need to carry all of that yourself. If you do not need special OS-level access, unsupported SQL Server features, or a custom licensing model, Amazon RDS for SQL Server is often easier to operate. RDS helps manage the underlying host, storage, backups, maintenance windows, monitoring integrations, and high availability capabilities, so the team can spend more time on data modeling, query performance, access control, and restore drills.
 
-This article walks through creating an RDS for SQL Server DB instance in two ways:
+The sections below walk through creating an RDS for SQL Server DB instance in two ways:
 
 - Creating it with the AWS Management Console.
 - Creating the basic resources with Terraform.
@@ -404,7 +407,7 @@ The following example creates a full backup of the `my_app` database as a `.bak`
 ```sql
 exec msdb.dbo.rds_backup_database
   @source_db_name='my_app',
-  @s3_arn_to_backup_to='arn:aws:s3:::markmew-rds-sql-server-backup-restore/my_app_full.bak',
+  @s3_arn_to_backup_to='arn:aws:s3:::markmew-rds-sql-server-backup-restore/sqlserver-native-backup/my_app_full.bak',
   @overwrite_s3_backup_file=1,
   @type='FULL';
 ```
@@ -428,7 +431,7 @@ To restore a `.bak` file from S3, use `rds_restore_database`. Restore cannot ove
 ```sql
 exec msdb.dbo.rds_restore_database
   @restore_db_name='my_app_restore',
-  @s3_arn_to_restore_from='arn:aws:s3:::markmew-rds-sql-server-backup-restore/my_app_full.bak';
+  @s3_arn_to_restore_from='arn:aws:s3:::markmew-rds-sql-server-backup-restore/sqlserver-native-backup/my_app_full.bak';
 ```
 
 ##### RDS for SQL Server `rds_*` Stored Procedures and Tasks
@@ -496,11 +499,11 @@ variable "backup_prefix" {
 }
 
 resource "aws_db_subnet_group" "database" {
-  name       = "rds-database-subenet-group"
+  name       = "rds-database-subnet-group"
   subnet_ids = var.private_subnet_ids
 
   tags = {
-    Name = "rds-database-subenet-group"
+    Name = "rds-database-subnet-group"
   }
 }
 

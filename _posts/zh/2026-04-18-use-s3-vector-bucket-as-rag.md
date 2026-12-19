@@ -7,7 +7,10 @@ categories: [AWS, S3]
 tags: [AWS, S3, S3 Vector, RAG]
 keywords: [AWS, S3, S3 Vector, RAG]
 date: 2026-4-18
+last_modified_at: 2026-12-19
 ---
+
+**Amazon S3 Vectors（S3 Vector Bucket）可以作為 RAG 檢索階段的低成本向量儲存：先用 Bedrock 上的 Amazon Nova Multimodal Embeddings 等模型把資料轉成向量（embedding），再用 `PutVectors` 寫入向量 Index，查詢時用 `QueryVectors` 找出最相似的項目。** 本文的範例把一般 S3 Bucket 中的商品型錄圖片，透過 `amazon.nova-2-multimodal-embeddings-v1:0`（在 `us-east-1` 呼叫）轉成 1,024 維向量，連同圖片的 S3 URI 作為 metadata 存進 cosine 距離的 Index，再用「紫色內衣」等文字查詢相似商品。實作需要 `bedrock:InvokeModel`、S3 與 `s3vectors` 權限，並在 CloudShell 以 `aws s3vectors create-vector-bucket` 建立 Vector Bucket。由於 S3 Vectors 不提供全文索引或進階評分機制，比較適合 PoC 與低流量場景；資料量或查詢需求變大時，再遷移到專職的向量或搜尋資料庫。
 
 S3 為 Simple Storage Service 是 AWS 最早推出的服務之一，
 
@@ -23,11 +26,11 @@ S3 在 2025 年也推出 S3 Vector Bucket，
 
 做為向量儲存空間使用，
 
-此篇文章將簡單說明，
+以下先簡單說明 RAG 與向量資料的背景，
 
-如何使用 S3 Vector Bucket 做為 RAG，
+再示範如何使用 S3 Vector Bucket 做為 RAG，
 
-實際時做出一個低成本知識檢索庫。
+實際實做出一個低成本知識檢索庫。
 
 ## 甚麼是 RAG
 
@@ -270,7 +273,7 @@ Bucket 建立完成後，進入 S3 Console 找到 `markmew-bra-image`，點擊�
 
 ![上傳結果](/assets/img/amazon_s3_bra_image_upload_result.png)
 
-### Step 3：建立 Index 並執行向量寫入與查詢
+### Step 4：建立 Index 並執行向量寫入與查詢
 
 確認 Vector Bucket 建立完成後，執行以下 Python 腳本，腳本會依序建立 Index、將 S3 中的圖片轉成向量寫入，最後進行文字查詢測試。
 
@@ -350,7 +353,7 @@ def process_images_with_nova_fixed():
                         "embeddingPurpose": "GENERIC_INDEX",  # 必需參數
                         "embeddingDimension": EMBEDDING_DIMENSION,
                         "image": {
-                            "format": "webp" if key.lower().endswith('.webp') else "jpeg",
+                            "format": "webp" if key.lower().endswith('.webp') else "png" if key.lower().endswith('.png') else "jpeg",
                             "source": {
                                 "bytes": base64.b64encode(image_bytes).decode('utf-8')
                             }
@@ -479,7 +482,7 @@ def query_by_image_with_nova_fixed(image_key, top_k=5):
                 "embeddingPurpose": "GENERIC_RETRIEVAL",  # 查詢時使用 RETRIEVAL
                 "embeddingDimension": EMBEDDING_DIMENSION,
                 "image": {
-                    "format": "webp" if image_key.lower().endswith('.webp') else "jpeg",
+                    "format": "webp" if image_key.lower().endswith('.webp') else "png" if image_key.lower().endswith('.png') else "jpeg",
                     "source": {
                         "bytes": base64.b64encode(image_bytes).decode('utf-8')
                     }

@@ -9,7 +9,10 @@ tags: [AWS, S3, Static Website, Terraform]
 keywords: [AWS, Amazon S3, S3 Static Website, S3 Website Hosting, S3 Bucket Policy, Terraform]
 lang: en
 date: 2026-08-13
+last_modified_at: 2026-12-19
 ---
+
+**To host a static website on Amazon S3, create a bucket, turn off Block Public Access, enable Static website hosting with an index document such as `index.html`, add a bucket policy that allows public `s3:GetObject`, and upload your website files.** The site is then served from the S3 Website endpoint, such as `http://YOUR_BUCKET_NAME.s3-website-YOUR_REGION.amazonaws.com`, which also applies the error document and redirect rules. The Website endpoint supports HTTP only, not HTTPS; for HTTPS or a custom domain with a certificate, put [CloudFront in front of S3](/en/posts/how-to-host-static-website-with-s3-and-cloudfront). Because anyone can read objects within the policy scope, store only files that are safe to publish in the bucket. The same setup can also be managed with Terraform.
 
 Amazon S3 can be used not only to store files, but also to quickly host a static website.
 
@@ -17,7 +20,7 @@ If a website consists only of static files such as HTML, CSS, JavaScript, and im
 
 For this reason, S3 is not only suitable for proof-of-concept projects. It is also a simple, low-maintenance service for hosting static websites.
 
-However, S3 static website hosting has one important limitation: an S3 Website endpoint supports HTTP only, not HTTPS. This article focuses on a simple, working static website on S3 and explains the basic configuration and access methods.
+However, S3 static website hosting has one important limitation: an S3 Website endpoint supports HTTP only, not HTTPS. The sections below build a simple, working static website on S3 step by step, covering the basic configuration and access methods.
 
 ## Create an S3 Bucket
 
@@ -163,7 +166,7 @@ resource "aws_s3_bucket_ownership_controls" "markmew_s3_static_html" {
     bucket = aws_s3_bucket.markmew_s3_static_html.id
     
     rule {
-        object_ownership = "BucketOwnerPreferred"
+        object_ownership = "BucketOwnerEnforced"
     }
 }
 
@@ -174,15 +177,6 @@ resource "aws_s3_bucket_public_access_block" "markmew_s3_static_html" {
     block_public_policy     = false
     ignore_public_acls      = false
     restrict_public_buckets = false
-}
-
-resource "aws_s3_bucket_acl" "markmew_s3_static_html" {
-    depends_on = [
-        aws_s3_bucket_ownership_controls.markmew_s3_static_html,
-        aws_s3_bucket_public_access_block.markmew_s3_static_html,
-    ]
-    bucket = aws_s3_bucket.markmew_s3_static_html.id
-    acl    = "public-read"
 }
 
 resource "aws_s3_bucket_website_configuration" "markmew_s3_static_html" {

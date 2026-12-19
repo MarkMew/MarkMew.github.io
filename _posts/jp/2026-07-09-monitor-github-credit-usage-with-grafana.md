@@ -10,7 +10,10 @@ tags: [GitHub, GitHub Copilot]
 keywords: [GitHub, GitHub Copilot, Grafana, GitHub API]
 lang: ja
 date: 2026-07-09
+last_modified_at: 2026-12-19
 ---
+
+**GitHub Copilot Credit使用量をGrafanaで監視するには、スケジュール実行のジョブでGitHub APIからOrganizationのCopilot metricsレポートを取得し、Grafana API経由でInfinity panelのinline JSONに書き込みます。** 事前に、OwnerをOrganizationにして`Organization Copilot metrics`権限を付けたFine-grained personal access token、`yesoreyeram-infinity-datasource`プラグイン、GrafanaのService Account Tokenを用意します。ジョブは`/orgs/{org}/copilot/metrics/reports/users-28-day/latest`を呼び出し、NDJSONのレポートを`jq --slurp`で1つのJSON配列にまとめ、`/api/dashboards/db`でDashboardを保存します。panel側では`day`、`user_login`、`ai_credits_used`の型を先に定義し、`Group by`（SUM）と`Sort by`で直近28日間のユーザー別使用量ランキングを作ります。長期保存が必要な場合は、データベースに保存する構成にします。
 
 GitHub Copilotは6月1日の大きな変更以降、使用量ベースの課金になりました。そのため、各ユーザーのCredit使用量を監視する重要性も高くなっています。
 
@@ -18,7 +21,7 @@ GitHub自体にも`Budgets and alerts`機能があり、管理者は使用量が
 
 そこで、GitHub Copilotの使用量データをGitHubから取得し、既存のGrafana Dashboard上に表示する方法を考えました。これにより、GitHubは開発とソースコード管理の用途に集中させ、使用量の監視やアラートはGrafana側に寄せることができます。既存の監視フローとも統一しやすくなります。
 
-この記事では、GitHub Tokenの作成、Grafana Dashboardの準備、cronjobによるCopilot metricsの取得、そしてGrafana APIを使ってDashboard内のInfinity panelデータを更新するまでの流れを記録します。
+以下では、GitHub Tokenの作成、Grafana Dashboardの準備、cronjobによるCopilot metricsの取得、そしてGrafana APIを使ってDashboard内のInfinity panelデータを更新するまでの流れを順に見ていきます。
 
 ## 前提条件
 
@@ -48,7 +51,7 @@ Tokenを作成するときは、Owner欄に注意します。個人アカウン�
 OwnerにOrganizationを正しく選択できていれば、`Add permissions`の中で`Organization Copilot metrics`を選べます。Tokenを作成すると、次のような形式のtokenが発行されます。
 
 ```plaintext
-ghp_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+github_pat_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 ```
 
 > Tokenは安全に保管してください。GitHubでは作成時に一度だけ表示されます。

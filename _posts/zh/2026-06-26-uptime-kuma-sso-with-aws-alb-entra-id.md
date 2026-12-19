@@ -7,8 +7,11 @@ categories: [AWS, ALB]
 tags: [DevOps, Observability, monitor, ALB]
 keywords: [DevOps, Observability, monitor, uptime-kuma, AWS, AWS ALB, Entra ID, OIDC, SSO]
 date: 2026-06-26
+last_modified_at: 2026-12-19
 mermaid: true
 ---
+
+**要為 Uptime Kuma 加上 SSO，可以把它放在 AWS Application Load Balancer 後面，在 HTTPS listener 加上 `authenticate-oidc` action，先透過 Microsoft Entra ID 的 App Registration 完成登入，再 forward 到 Uptime Kuma 的 target group，並停用 Uptime Kuma 內建驗證以避免雙重登入。** App Registration 需要設定 `Web` 類型的 redirect URI `https://你的網域/oauth2/idpresponse` 並建立 client secret，ALB 則使用 Entra ID v2.0 的 issuer、authorization、token 與 user info endpoint，scope 為 `openid email profile`。Listener 可以用 Terraform、AWS Load Balancer Controller 的 Kubernetes Ingress annotations 或 AWS Console 設定。如果只想讓特定使用者或群組進入，可在 Enterprise applications 把 `Assignment required?` 設為 `Yes`；同時務必確保只有 ALB 能連到 Uptime Kuma，因為 ALB 會成為真正的保護邊界。
 
 ## Uptime Kuma 是什麼
 

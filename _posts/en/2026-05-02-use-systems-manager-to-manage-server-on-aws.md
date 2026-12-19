@@ -7,8 +7,11 @@ categories: [AWS, Systems Manager]
 tags: [AWS, EC2, IAM, SSM]
 keywords: [AWS Systems Manager, Session Manager, EC2]
 date: 2026-5-2
+last_modified_at: 2026-12-19
 lang: en
 ---
+
+**To manage EC2 with AWS Systems Manager, attach an IAM role with the `AmazonSSMManagedInstanceCore` policy to the instance, make sure the `SSM Agent` is running, and allow outbound TCP 443 to the Systems Manager endpoints; the instance then becomes a managed node you can reach through Session Manager without opening SSH or RDP ports.** Instances in private subnets without NAT need the `ssm`, `ssmmessages`, and `ec2messages` interface VPC endpoints. A node is ready when `aws ssm describe-instance-information` shows its `PingStatus` as `Online`. Most Systems Manager features have no direct extra charge; costs come from supporting services such as CloudWatch Logs, VPC endpoints, and KMS.
 
 When we talk about on-prem virtualization management, tools like `VMWare` and `Hyper-V` usually come to mind first.
 
@@ -27,6 +30,8 @@ In cloud environments, you can already scale compute and storage dynamically fro
 but if you want stronger visibility and control over operational policies, commands, and node state,
 
 `Systems Manager` is one of the most practical tools to adopt.
+
+The sections below cover the prerequisites, setup steps, Session Manager connections, and troubleshooting.
 
 ## What is Systems Manager?
 

@@ -8,12 +8,14 @@ tags: [GitHub, GitHub Pages, Google Search Console, SEO]
 keywords: [GitHub, GitHub Pages, Google Search Console, SEO]
 lang: zh-TW
 date: 2026-06-14
-last_modified_at: 2026-11-05
+last_modified_at: 2026-12-19
 ---
 
-這篇記錄我把 GitHub Pages 網站改用自訂網域前後，Search Console 擷取 sitemap 的狀況。設定網域後，sitemap 最終成功擷取；但僅憑時間先後，無法證明自訂網域是必要條件，也無法證明它會加快文章收錄。使用 `github.io` 網址的網站同樣可以提交 sitemap。
+**GitHub Pages 的 sitemap 在 Search Console 顯示「無法擷取」時，應先核對 sitemap 網址、HTTP 回應、robots.txt、重新導向與提交的資源類型，再考慮改 DNS 或買網域；自訂網域不是必要條件，使用 `github.io` 網址的網站同樣可以提交 sitemap。** Google 在 [Search Console 網站地圖報表說明](https://support.google.com/webmasters/answer/7451001)列出了多種可能的擷取失敗原因，其中並不包含必須購買網域。本機用 `curl` 測試也無法重現 Google 的每一種請求，因此應以報表上的錯誤細節來縮小問題範圍。以我的情況來說，把網站改用 Cloudflare 上的自訂網域、並在新的 Search Console 資源提交後，sitemap 才成功擷取，但這無法證明是哪一項變更解決了問題，提交成功也不代表一定會被收錄。
 
-如果 Search Console 顯示「無法擷取」，應先核對 sitemap 網址、HTTP 回應、robots.txt、重新導向與提交的資源類型。Google 列出的可能原因見 [Search Console 網站地圖報表說明](https://support.google.com/webmasters/answer/7451001)。
+這篇記錄我把 GitHub Pages 網站改用自訂網域前後，Search Console 擷取 sitemap 的狀況。設定網域後，sitemap 最終成功擷取；但僅憑時間先後，無法證明自訂網域是必要條件，也無法證明它會加快文章收錄。
+
+以下依序說明我嘗試過的修改、能與不能驗證的部分，以及最後在 Cloudflare 與 GitHub Pages 設定自訂網域的過程。
 
 ## 踩雷過程
 
@@ -92,6 +94,7 @@ Google Search Console 則是因為 Google Analytics 可以直接關聯，
 
 不過最終仍沒有被 GSC 採用。
 
+{% raw %}
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
@@ -109,6 +112,7 @@ Google Search Console 則是因為 Google Analytics 可以直接關聯，
 
 </urlset>
 ```
+{% endraw %}
 
 #### 這次能確認的範圍
 

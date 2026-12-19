@@ -8,15 +8,18 @@ tags: [AWS, EC2, IAM, SSM]
 keywords: [AWS Systems Manager, Patch Manager, EC2, Auto Patching]
 lang: zh-TW
 date: 2026-05-03
+last_modified_at: 2026-12-19
 ---
+
+**要用 Patch Manager 自動幫 EC2 上 Patch，做法是先建立含自動批准規則的 Patch Baseline，再建立以 cron 排程的 Maintenance Window，並在其中加入執行 `AWS-RunPatchBaseline` 的 Run Command Task，Operation 選 `Scan` 或 `Install`。** 前提是 EC2 已經被 Systems Manager 管理（IAM Role 有 `AmazonSSMManagedInstanceCore`、SSM Agent 正常執行、可連到端點）。建議先用 `Scan` 跑幾週再切成 `Install`，並依環境分開 Baseline 或 Patch Group，Production 設定較長的批准延遲。執行結果會在 Patch Manager 的 Compliance 頁面顯示為 Compliant 或 Non-compliant。
 
 前一篇介紹完 Systems Manager 的 Session Manager 設定後，
 
-裝完 SSM Agent 的機械，
+裝完 SSM Agent 的機器，
 
 就進一步可以使用 Patch Manager 自動管理補修程式。
 
-這次就來看怎麼做排程與設定。
+這次就依序來看 Patch Manager 的運作方式、排程設定步驟、最佳實踐與常見問題排查。
 
 ## Patch Manager 是什麼
 
@@ -40,7 +43,7 @@ Patch Manager 提供的優勢是：
 1. 集中控管政策
 2. 可稽核與合規性報告
 3. 彈性排程（維護時間視窗）
-4. 故障時能自動回滾
+4. 可控制安裝後是否重開機（`RebootIfNeeded` / `NoReboot`）
 
 ## 使用前需要先準備什麼
 
@@ -161,7 +164,7 @@ Patch Manager 基本上有兩種工作模式：
    - 也可以用 Instance ID 直接指定
 5. Parameters：
    - Operation：選 `Install`（如果要邊掃邊裝）或 `Scan`（只掃）
-   - Baseline Override：如果有多個 baseline，在這指定
+   - Baseline Override（選填）：指定存放 Baseline JSON 檔的 S3 路徑，在執行時覆寫預設的 Baseline
 
 ### 步驟 4：等待排程執行
 

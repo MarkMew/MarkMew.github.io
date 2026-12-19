@@ -10,7 +10,10 @@ tags: [AWS, S3, CloudWatch, Terraform]
 keywords: [AWS, Amazon S3, CloudWatch, S3 Metrics, S3 Request Metrics, Terraform]
 lang: ja
 date: 2026-07-09
+last_modified_at: 2026-12-19
 ---
+
+**Amazon S3 Request Metricsを有効にするには、バケットにメトリクス設定を作成します。S3コンソールのMetrics → Request metrics → Create filterから作成するか、`aws s3api put-bucket-metrics-configuration`、Terraformの`aws_s3_bucket_metric`、CloudFormationの`MetricsConfigurations`を使います。** S3がデフォルトで送信するのは、`BucketSizeBytes`や`NumberOfObjects`など1日1回更新されるStorage Metricsだけです。Request Metricsの設定を作成すると、CloudWatchの`AWS/S3`名前空間に`AllRequests`、`GetRequests`、`PutRequests`、`4xxErrors`、`5xxErrors`、`FirstByteLatency`、`TotalRequestLatency`などの1分間隔のメトリクスが追加されます。設定はバケット全体を対象にすることも、プレフィックス、オブジェクトタグ、Access Pointで絞り込むこともでき、CloudWatchが追跡を開始してから約15分でデータが表示されます。Request MetricsはCloudWatchの標準料金で課金され、ベストエフォートで配信されるため、監査ログではなくダッシュボードやアラームに使います。
 
 Amazon S3は、AWSでもっとも歴史が長く、広く利用されているサービスの一つです。ファイルの保存だけでなく、バックアップ、静的Webサイトのコンテンツ、データレイク、アプリケーションからのアップロード先など、さまざまな用途で使われています。
 
@@ -21,7 +24,7 @@ Amazon S3は、AWSでもっとも歴史が長く、広く利用されている�
 - S3の応答時間が遅くなっていないか。
 - どのプレフィックスへのトラフィックが多いか。
 
-これらを確認するには、Amazon S3 Request Metricsを有効にする必要があります。この記事では、S3が提供するメトリクスの違いを説明したうえで、AWS Management Console、AWS CLI、Terraform、CloudFormationからRequest Metricsを有効にする方法を紹介します。
+これらを確認するには、Amazon S3 Request Metricsを有効にする必要があります。以下では、S3が提供するメトリクスの違いを説明したうえで、AWS Management Console、AWS CLI、Terraform、CloudFormationからRequest Metricsを有効にする方法を紹介します。
 
 ## S3が提供するCloudWatchメトリクス
 

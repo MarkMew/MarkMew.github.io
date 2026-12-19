@@ -7,7 +7,10 @@ categories: [Observability]
 tags: [DevOps, Observability]
 keywords: [DevOps, Observability, logs, metrics, traces]
 date: 2026-06-17
+last_modified_at: 2026-12-19
 ---
+
+**導入可觀測性建議從 Logs 開始：先把日誌集中到可查詢的平台，並以 JSON 或 one line log 這類結構化格式輸出，接著建立 Metrics，等服務變多、請求鏈路變長後再導入 Traces。** Metrics 可以用 Prometheus 搭配 Node Exporter（Kubernetes 用 DaemonSet 或 `kube-prometheus-stack` Helm Chart，虛擬機則直接安裝在主機上並開放 `9100` port），再用 Grafana 做出第一版 CPU、Memory、Disk、Network 的 Dashboard，最後補上少量可信任的告警。Traces 則建議採用 OpenTelemetry，先用自動 instrumentation，透過 OTLP 把資料送到 OpenTelemetry Collector，再存進 Jaeger 或 Grafana Tempo 這類後端。目標不是一次收齊所有資料，而是讓團隊在問題發生時，更快回答發生了什麼事、影響範圍多大、下一步該往哪裡查。
 
 前幾年提到 DevOps、SRE，
 
@@ -25,13 +28,13 @@ Observability，也就是可觀測性，已經被討論了好一陣子。
 
 我到底該如何開始，
 
-又該如何幫公司導入，
+又該如何幫公司導入？
 
 今天我們一樣不先談複雜的理論，
 
 而是從實務角度出發，
 
-整理一條可以開始導入可觀測性的路線。
+依序說明 Logs、Metrics、Traces 的導入方式，最後整理建議的導入順序。
 
 ## 從三本柱開始
 
@@ -213,7 +216,7 @@ Logs 才不只是被收起來，
 
 目前的基礎設施是實體機、虛擬機，還是 Kubernetes？
 
-如果是地端自架 Kubernetes 或雲端托管 Kubernetes，
+如果是地端自架 Kubernetes 或雲端託管 Kubernetes，
 
 基本上會優先選擇 Prometheus。
 

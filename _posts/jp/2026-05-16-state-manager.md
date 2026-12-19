@@ -8,13 +8,16 @@ tags: [AWS, EC2, SSM, State Manager]
 keywords: [AWS State Manager, Run Command, EC2, Association, 自動化]
 lang: ja
 date: 2026-05-16
+last_modified_at: 2026-12-19
 ---
+
+**State Manager は、Association を通じて SSM Document をスケジュール実行し、EC2 を望ましい状態に維持する機能で、1 つの Association は Document、ターゲット（Instance ID やタグ）、スケジュール（`cron(...)` や `rate(...)`）、パラメータで構成されます。** Run Command と比べて、Association はバージョン管理でき、実行履歴とコンプライアンス状態を追跡でき、タグに一致する新しい EC2 も自動的に対象になります。主な用途は `AWS-RunPatchBaseline` による定期パッチ適用、サービスの稼働維持、一時ファイルの削除、パスワードの定期更新などです。パスワードなどの機密パラメータは Association に直接書かず、Parameter Store や Secrets Manager に保存しましょう。
 
 前回の記事では、`Run Command` を使って複数の EC2 に一括でコマンドを実行する方法を紹介しました。
 
 しかし、特定の設定を「継続的に維持」したい場合や、「定期的にタスクを実行」したい場合、Run Command だけでは不便です。
 
-そんな時に役立つのが `State Manager` です。
+そんな時に役立つのが `State Manager` です。以下では、Run Command との違い、パスワード定期更新の実例、バージョン管理、主な利用例、トラブルシューティングを順に説明します。
 
 ## State Manager とは
 
@@ -91,8 +94,7 @@ AWS CLI の場合：
 
 ```bash
 aws ssm create-association \
-  --name "UpdateWebUserPassword" \
-  --document-name "Custom-UpdatePassword" \
+  --name "Custom-UpdatePassword" \
   --targets "Key=tag:Role,Values=WebServer" \
   --schedule-expression "cron(0 2 1 * ? *)" \
   --parameters "NewPassword=SecurePass123!" \
@@ -210,7 +212,7 @@ aws ssm describe-association-execution-targets \
 
 ### 3. 今すぐ Association を実行したい
 
-`apply-association-now` を利用：
+`start-associations-once` を利用：
 
 ```bash
 aws ssm start-associations-once \

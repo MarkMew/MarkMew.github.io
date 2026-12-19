@@ -10,13 +10,16 @@ tags: [AWS, S3]
 keywords: [AWS, S3, AWS Management Console, AWS CLI, API Gateway, Transfer Family, Presigned URL]
 lang: en
 date: 2026-07-08
+last_modified_at: 2026-12-19
 ---
+
+**There are five main ways to upload files to Amazon S3: the AWS Management Console, the AWS CLI, API Gateway (directly or through a backend), AWS Transfer Family over SFTP/FTPS, and presigned URLs.** Use the console for one-off uploads of a few files (up to 160 GB per file), the AWS CLI (`aws s3 cp` or `aws s3 sync`) for engineers and CI/CD, API Gateway or a backend for small files that need validation or business logic (subject to the 10 MB API payload limit), Transfer Family when partners can only use SFTP or FTPS, and presigned URLs for direct uploads from web apps, mobile apps, or third parties. For most end-user upload features, the backend handles authorization and chooses the object key, while the client sends the file straight to S3 with a presigned URL. Whichever method you choose, grant only the permissions it needs, usually `s3:PutObject` on a specific prefix.
 
 Uploading files to S3 is one of the most common operations on AWS.
 
 However, “uploading a file” can refer to very different scenarios: an engineer uploading from a local machine, a CI pipeline publishing static assets, a backend accepting user attachments, a browser uploading a large file directly, or a partner that can only use SFTP. Although all of these workflows ultimately write objects to S3, the best entry point is not the same.
 
-This article compares five practical approaches:
+The sections below compare these five practical approaches in detail:
 
 1. Upload directly through the AWS Management Console
 2. Use the AWS CLI

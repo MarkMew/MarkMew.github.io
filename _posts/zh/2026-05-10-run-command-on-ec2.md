@@ -8,7 +8,10 @@ tags: [AWS, EC2, SSM]
 keywords: [AWS Systems Manager, Run Command, EC2]
 lang: zh-TW
 date: 2026-05-10
+last_modified_at: 2026-12-19
 ---
+
+**Run Command 是 Systems Manager 中不用登入主機就能下指令的功能：用 Instance ID 或 Tag 選定目標 EC2，選擇 `AWS-RunShellScript`（Linux）或 `AWS-RunPowerShellScript`（Windows）等 Document，由各節點上的 `SSM Agent` 在本機執行並回報結果。** EC2 需要 `AmazonSSMManagedInstanceCore`，以及腳本本身會存取的 AWS 資源權限；下指令的一方則需要 `ssm:SendCommand` 等相關權限。指令在 Linux 上以 `root`、在 Windows 上以 `NT AUTHORITY\SYSTEM` 身分執行，行為可能和互動式登入不同。密碼等機敏資訊不要以明文寫在指令裡，因為可能出現在執行紀錄中。
 
 上一篇介紹了如何透過 `Systems Manager` 連進 EC2，
 
@@ -29,7 +32,7 @@ date: 2026-05-10
 3. 重啟服務或排程工作
 4. 臨時修正某個作業系統層級問題
 
-這篇就來看 `Run Command` 的權限設定方式、
+以下就依序來看 `Run Command` 的權限設定方式、
 
 Linux 與 Windows 的差異，
 

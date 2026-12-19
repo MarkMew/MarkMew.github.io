@@ -9,13 +9,16 @@ tags: [Database, RDS, SQL Server]
 keywords: [Database, AWS, RDS, SQL Server]
 lang: ja
 date: 2026-07-18
+last_modified_at: 2026-12-19
 ---
+
+**Amazon RDS for SQL Server を構築するには、少なくとも 2 つのアベイラビリティーゾーンのプライベートサブネットを含む DB サブネットグループと、エンジンバージョンに合った DB パラメータグループを用意し、コンソールまたは Terraform で DB インスタンスを作成します。その際にエディション、インスタンスクラス、ストレージ、バックアップ、メンテナンスウィンドウ、そして必要な接続元だけに `1433` ポートを許可するセキュリティグループを設定し、最後にマスターユーザーでエンドポイントに接続します。** S3 経由で `.bak` のネイティブバックアップと復元を行う場合は、オプショングループに `SQLSERVER_BACKUP_RESTORE` を追加し、RDS が引き受けられて同じリージョンの S3 バケットにアクセスできる IAM ロールを指定します。開発やテストなら Express Edition と小さな `db.t3` クラスで十分ですが、Express は Multi-AZ に対応していないため、本番環境のエディションとサイズは実際のワークロードのデータから決めます。また、マスターユーザーは完全な `sysadmin` ではないため、多くの DBA 作業は `msdb.dbo.rds_*` ストアドプロシージャで行います。
 
 SQL Server は、エンタープライズシステムでよく使われるリレーショナルデータベースです。オンプレミス環境や VM で運用する場合、DBA やシステム管理者が SQL Server をインストールし、OS を調整し、バックアップを計画し、監視を設定してから、アプリケーションに利用させる流れが一般的です。
 
 AWS 上では、これらの作業をすべて自分たちで抱える必要はありません。特別な OS 権限、RDS がサポートしていない SQL Server 機能、または独自のライセンス要件がなければ、Amazon RDS for SQL Server のほうが運用しやすい選択肢になることが多いです。RDS は基盤ホスト、ストレージ、バックアップ、メンテナンスウィンドウ、監視連携、高可用性機能を管理しやすくしてくれるため、チームはデータモデル、クエリ性能、アクセス制御、復元訓練により多くの時間を使えます。
 
-この記事では、RDS for SQL Server DB インスタンスを作成する手順を、次の 2 つの方法で整理します。
+以下では、RDS for SQL Server DB インスタンスを作成する手順を、次の 2 つの方法で順に説明します。
 
 - AWS マネジメントコンソールで作成する。
 - Terraform で基本リソースを作成する。
@@ -403,7 +406,7 @@ SQL Server に接続できるマシンから、SQL Server Management Studio、Az
 ```sql
 exec msdb.dbo.rds_backup_database
   @source_db_name='my_app',
-  @s3_arn_to_backup_to='arn:aws:s3:::markmew-rds-sql-server-backup-restore/my_app_full.bak',
+  @s3_arn_to_backup_to='arn:aws:s3:::markmew-rds-sql-server-backup-restore/sqlserver-native-backup/my_app_full.bak',
   @overwrite_s3_backup_file=1,
   @type='FULL';
 ```
@@ -427,7 +430,7 @@ S3 から `.bak` ファイルを復元する場合は、`rds_restore_database` �
 ```sql
 exec msdb.dbo.rds_restore_database
   @restore_db_name='my_app_restore',
-  @s3_arn_to_restore_from='arn:aws:s3:::markmew-rds-sql-server-backup-restore/my_app_full.bak';
+  @s3_arn_to_restore_from='arn:aws:s3:::markmew-rds-sql-server-backup-restore/sqlserver-native-backup/my_app_full.bak';
 ```
 
 ##### RDS for SQL Server の `rds_*` ストアドプロシージャと Task
@@ -495,11 +498,11 @@ variable "backup_prefix" {
 }
 
 resource "aws_db_subnet_group" "database" {
-  name       = "rds-database-subenet-group"
+  name       = "rds-database-subnet-group"
   subnet_ids = var.private_subnet_ids
 
   tags = {
-    Name = "rds-database-subenet-group"
+    Name = "rds-database-subnet-group"
   }
 }
 

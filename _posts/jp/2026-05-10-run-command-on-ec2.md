@@ -8,7 +8,10 @@ tags: [AWS, EC2, SSM]
 keywords: [AWS Systems Manager, Run Command, EC2]
 lang: ja
 date: 2026-05-10
+last_modified_at: 2026-12-19
 ---
+
+**Run Command は、ログインせずに EC2 上でコマンドを実行できる Systems Manager の機能で、Instance ID やタグで対象を選び、`AWS-RunShellScript`（Linux）や `AWS-RunPowerShellScript`（Windows）などの Document を指定すると、各ノードの `SSM Agent` がローカルで実行して結果を返します。** インスタンスには `AmazonSSMManagedInstanceCore` と、スクリプト自体がアクセスする AWS リソースへの権限が必要で、実行する側には `ssm:SendCommand` などの権限が必要です。コマンドは Linux では `root`、Windows では `NT AUTHORITY\SYSTEM` として実行されるため、対話的にログインしたときと挙動が異なる場合があります。パスワードなどの機密情報は実行ログに残る可能性があるため、平文でコマンドに含めないようにしましょう。
 
 前回の記事では `Systems Manager` を使って EC2 に接続する方法を紹介しました。
 
@@ -31,7 +34,7 @@ AWS から直接コマンドを送れないのか、
 3. サービスやスケジュールジョブの再起動
 4. OS レベルの問題を素早く修正
 
-この記事では `Run Command` の権限設定、
+以下では `Run Command` の権限設定、
 
 Linux と Windows の違い、
 

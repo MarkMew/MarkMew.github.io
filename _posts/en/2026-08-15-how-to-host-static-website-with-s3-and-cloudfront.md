@@ -9,7 +9,10 @@ tags: [AWS, S3, CloudFront, Terraform, Static Website]
 keywords: [AWS, Amazon S3, CloudFront, Origin Access Control, OAC, Static Website, Terraform, HTTPS]
 lang: en
 date: 2026-08-15
+last_modified_at: 2026-12-19
 ---
+
+**To host a static website with Amazon S3 and CloudFront, keep the S3 bucket private, use its regular S3 REST endpoint (not the Website endpoint) as the CloudFront origin, and allow only that distribution to read objects through Origin Access Control (OAC) and a bucket policy.** Keep Block Public Access enabled, use `Bucket owner enforced`, and leave S3 static website hosting disabled. In the distribution, set the Default root object to `index.html`, set the Viewer protocol policy to Redirect HTTP to HTTPS, and map `403` and `404` to a custom error page, because a private S3 origin usually returns `403` for missing objects. For a custom domain, request the ACM certificate in `us-east-1`, and after updating files, create a CloudFront invalidation so visitors see the new version.
 
 The [previous article covered how to host a static website using Amazon S3 alone](/en/posts/how-to-host-static-website-on-s3/). This approach is simple, but the S3 Website endpoint supports HTTP only, and the bucket content must be publicly readable.
 
@@ -19,7 +22,7 @@ If you want HTTPS, a custom domain, caching, and clearer origin access control, 
 User -- HTTPS --> CloudFront -- OAC / SigV4 --> Private S3 bucket
 ```
 
-This article uses a regular S3 bucket endpoint as the CloudFront origin. It does not enable S3 static website hosting or make the bucket public. CloudFront signs requests with Origin Access Control (OAC), so only the specified CloudFront distribution can read objects in the bucket.
+The sections below use a regular S3 bucket endpoint as the CloudFront origin, without enabling S3 static website hosting or making the bucket public. CloudFront signs requests with OAC, so only the specified CloudFront distribution can read objects in the bucket. The Console setup comes first, followed by an equivalent Terraform configuration.
 
 ## S3 Website Endpoint vs. CloudFront Origin
 

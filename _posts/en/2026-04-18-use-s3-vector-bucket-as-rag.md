@@ -8,9 +8,11 @@ categories: [AWS, S3]
 tags: [AWS, S3, S3 Vector, RAG]
 keywords: [AWS, S3, S3 Vector, RAG]
 date: 2026-4-18
-last_modified_at: 2026-11-05
+last_modified_at: 2026-12-19
 lang: en
 ---
+
+**Amazon S3 Vectors (S3 Vector Bucket) can serve as a low-cost vector store for the retrieval step of RAG: convert your data into embeddings with a model such as Amazon Nova Multimodal Embeddings on Bedrock, write them to a vector index with `PutVectors`, and retrieve the most similar items with `QueryVectors`.** In this example, product catalog images in a regular S3 bucket are converted into 1,024-dimension vectors with `amazon.nova-2-multimodal-embeddings-v1:0` (invoked in `us-east-1`), stored in a cosine-distance index with each image's S3 URI as metadata, and searched with text queries such as "purple lingerie". You need `bedrock:InvokeModel`, S3, and `s3vectors` permissions, and this walkthrough creates the vector bucket with `aws s3vectors create-vector-bucket` in CloudShell. Because S3 Vectors does not offer full-text indexing or rich scoring, it fits PoCs and low-traffic workloads best; when data volume or query requirements grow, a dedicated vector or search database is the natural next step.
 
 S3, short for Simple Storage Service, is one of the earliest AWS services.
 
@@ -26,9 +28,9 @@ AWS introduced S3 Vector Bucket in 2025,
 
 as a vector storage option.
 
-In this article,
+Below,
 
-I will walk through
+after some background on RAG and vector data, I will walk through
 
 how to use S3 Vector Bucket for RAG,
 
@@ -268,7 +270,7 @@ Confirm the file list and click **Upload**. Once completed, you should see the i
 
 ![Upload result](/assets/img/amazon_s3_bra_image_upload_result.png)
 
-### Step 3: Create an Index, Ingest Vectors, and Run Queries
+### Step 4: Create an Index, Ingest Vectors, and Run Queries
 
 After confirming the Vector Bucket is ready, run the following Python script. It will create an index, convert images from S3 into vectors, write vectors, and run text query tests.
 
@@ -348,7 +350,7 @@ def process_images_with_nova_fixed():
                         "embeddingPurpose": "GENERIC_INDEX",  # Required parameter
                         "embeddingDimension": EMBEDDING_DIMENSION,
                         "image": {
-                            "format": "webp" if key.lower().endswith('.webp') else "jpeg",
+                            "format": "webp" if key.lower().endswith('.webp') else "png" if key.lower().endswith('.png') else "jpeg",
                             "source": {
                                 "bytes": base64.b64encode(image_bytes).decode('utf-8')
                             }
@@ -477,7 +479,7 @@ def query_by_image_with_nova_fixed(image_key, top_k=5):
                 "embeddingPurpose": "GENERIC_RETRIEVAL",  # Use RETRIEVAL for query
                 "embeddingDimension": EMBEDDING_DIMENSION,
                 "image": {
-                    "format": "webp" if image_key.lower().endswith('.webp') else "jpeg",
+                    "format": "webp" if image_key.lower().endswith('.webp') else "png" if image_key.lower().endswith('.png') else "jpeg",
                     "source": {
                         "bytes": base64.b64encode(image_bytes).decode('utf-8')
                     }

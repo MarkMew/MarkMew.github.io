@@ -8,13 +8,16 @@ tags: [AWS, EC2, SSM, State Manager]
 keywords: [AWS State Manager, Run Command, EC2, Association, Automation]
 lang: en
 date: 2026-05-16
+last_modified_at: 2026-12-19
 ---
+
+**State Manager keeps EC2 instances in a desired state by running an SSM Document on a schedule through an association, which combines the Document, the targets (instance IDs or tags), a schedule such as `cron(...)` or `rate(...)`, and parameters.** Compared with Run Command, associations are versioned, track execution history and compliance, and automatically include new instances that match the target tags. Typical uses include scheduled patching with `AWS-RunPatchBaseline`, keeping a service running, cleaning temporary files, and rotating passwords. Keep sensitive parameters in Parameter Store or Secrets Manager rather than in the association itself.
 
 In the previous article, we introduced how to use `Run Command` to execute commands in batches on multiple EC2 instances.
 
 However, if you want certain configurations to be "continuously maintained" or need to "execute tasks periodically," using Run Command alone can be inconvenient.
 
-This is where `State Manager` comes in.
+This is where `State Manager` comes in. The sections below compare it with Run Command, walk through a password rotation example, and cover versioning, common use cases, and troubleshooting.
 
 ## What is State Manager?
 
@@ -91,8 +94,7 @@ Via AWS CLI:
 
 ```bash
 aws ssm create-association \
-  --name "UpdateWebUserPassword" \
-  --document-name "Custom-UpdatePassword" \
+  --name "Custom-UpdatePassword" \
   --targets "Key=tag:Role,Values=WebServer" \
   --schedule-expression "cron(0 2 1 * ? *)" \
   --parameters "NewPassword=SecurePass123!" \
@@ -218,7 +220,7 @@ Check:
 
 ### 3. Run Association Immediately
 
-Use `apply-association-now`:
+Use `start-associations-once`:
 
 ```bash
 aws ssm start-associations-once \

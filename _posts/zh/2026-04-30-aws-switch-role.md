@@ -7,8 +7,11 @@ categories: [AWS]
 tags: [AWS, IAM, IAM Role]
 keywords: [IAM Role, Switch Role]
 date: 2026-4-30
+last_modified_at: 2026-12-19
 mermaid: true
 ---
+
+**使用 Switch Role 時，先在目標 AWS 帳號建立 IAM Role，在它的 Trust Relationship 中允許來源帳號的指定身分執行 `sts:AssumeRole`，並讓來源端身分也具備對該 Role 的 `sts:AssumeRole` 權限，最後在 Console 右上角帳號選單點選 `Switch role`，輸入目標帳號 ID 與 Role 名稱即可切換。** 切換後能做什麼由目標 Role 的權限政策決定，Trust Relationship 也可以加上 MFA 條件做更嚴格的控管；以 root 使用者登入時則無法使用 Switch Role。這種做法讓工程師平時在低權限帳號工作，只有需要時才切換進 Production 等高敏感帳號，每次切換也都會留下 CloudTrail 紀錄。
 
 登入 AWS Cloud Console 有很多種方式，
 
@@ -28,9 +31,9 @@ mermaid: true
 
 登入到另一個 AWS 帳號，
 
-今天這篇就是打算來介紹這個特別的登入方式，
+以下先比較它和其他登入方式的差異，
 
-以及設定方法。
+再依序說明設定方法與常見錯誤的排查。
 
 ## 用圖片比較不同登入方式
 

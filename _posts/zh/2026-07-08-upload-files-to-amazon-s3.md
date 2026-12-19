@@ -8,13 +8,16 @@ categories: [AWS, S3]
 tags: [AWS, S3]
 keywords: [AWS, S3, AWS Management Console, AWS CLI, API Gateway, Transfer Family, Presigned URL]
 date: 2026-07-08
+last_modified_at: 2026-12-19
 ---
+
+**上傳檔案到 Amazon S3 主要有 5 種方法：AWS Management Console、AWS CLI、API Gateway（直接整合或經由後端）、AWS Transfer Family（SFTP/FTPS），以及 Presigned URL。** 臨時上傳少量檔案用 Console（單一檔案最大 160 GB）；工程師與 CI/CD 用 AWS CLI 的 `aws s3 cp` 或 `aws s3 sync`；需要驗證或商業邏輯的小型檔案走 API Gateway 或後端（受 10 MB API payload 限制）；合作夥伴只能用 SFTP 或 FTPS 時用 Transfer Family；Web、App 或第三方直接上傳則用 Presigned URL。多數終端使用者的上傳功能，適合由後端負責授權與決定物件 key，再讓客戶端透過 Presigned URL 直接把檔案送到 S3。不論用哪一種方法，都只授予必要權限，通常是特定 prefix 的 `s3:PutObject`。
 
 把檔案上傳到 S3 幾乎是 AWS 最常見的基本操作之一。
 
 但「上傳檔案」背後可能是完全不同的使用情境：工程師從本機上傳、CI 發布靜態檔案、後端接收使用者附件、瀏覽器直接上傳大型檔案，或合作廠商仍然只能使用 SFTP。這些需求雖然最後都把物件寫入 S3，適合的入口卻不相同。
 
-這篇文章比較 5 種實務上常見的做法：
+以下依序比較這 5 種實務上常見的做法：
 
 1. AWS Management Console 直接上傳
 2. 使用 AWS CLI

@@ -9,13 +9,16 @@ tags: [Database, RDS, SQL Server]
 keywords: [Database, AWS, RDS, SQL Server]
 lang: zh-TW
 date: 2026-07-18
+last_modified_at: 2026-12-19
 ---
+
+**建立 Amazon RDS for SQL Server 時，先準備一個涵蓋至少兩個可用區域私有子網路的 DB 子網路群組，以及與引擎版本相符的 DB 參數群組，再透過 Console 或 Terraform 建立 DB 執行個體，設定版本、執行個體類型、儲存、備份、維護窗口，以及只允許必要來源連線 `1433` 埠的安全群組，最後用主要使用者連線到 Endpoint 即可。** 如果需要透過 S3 做 `.bak` 原生備份與還原，還要在選項群組加入 `SQLSERVER_BACKUP_RESTORE`，並指定一個 RDS 可以擔任、且能存取同 Region S3 bucket 的 IAM Role。開發或測試環境用 Express Edition 搭配小型 `db.t3` 就足夠，但 Express 不支援 Multi-AZ，正式環境的版本與規格要依實際負載資料決定。主要使用者也不具備完整的 `sysadmin` 權限，許多 DBA 工作要改用 `msdb.dbo.rds_*` 預存程序來完成。
 
 SQL Server 是企業系統中很常見的關聯式資料庫。過去如果在地端機房或 VM 上維運，通常會由 DBA 或系統管理員安裝 SQL Server、調整作業系統、規劃備份、設定監控，再交給應用程式使用。
 
 到了 AWS 上，這些工作不一定都要自己接住。若沒有特殊的 OS 權限、SQL Server 功能或授權需求，Amazon RDS for SQL Server 會是比較容易維運的選擇。RDS 會幫忙處理底層主機、儲存、備份、維護窗口、監控整合與高可用能力，團隊可以把心力放在資料模型、查詢效能、權限控管與還原演練。
 
-這篇文章會示範如何建立一台 RDS for SQL Server，流程分成兩種方式：
+以下依序示範如何建立一台 RDS for SQL Server，流程分成兩種方式：
 
 - 使用 AWS Console GUI 建立。
 - 使用 Terraform 建立基本資源。
@@ -403,7 +406,7 @@ S3 bucket、IAM policy 和 IAM role 都準備好後，回到 SQL Server 的 Opti
 ```sql
 exec msdb.dbo.rds_backup_database
   @source_db_name='my_app',
-  @s3_arn_to_backup_to='arn:aws:s3:::markmew-rds-sql-server-backup-restore/my_app_full.bak',
+  @s3_arn_to_backup_to='arn:aws:s3:::markmew-rds-sql-server-backup-restore/sqlserver-native-backup/my_app_full.bak',
   @overwrite_s3_backup_file=1,
   @type='FULL';
 ```
@@ -427,7 +430,7 @@ exec msdb.dbo.rds_task_status;
 ```sql
 exec msdb.dbo.rds_restore_database
   @restore_db_name='my_app_restore',
-  @s3_arn_to_restore_from='arn:aws:s3:::markmew-rds-sql-server-backup-restore/my_app_full.bak';
+  @s3_arn_to_restore_from='arn:aws:s3:::markmew-rds-sql-server-backup-restore/sqlserver-native-backup/my_app_full.bak';
 ```
 
 ##### RDS for SQL Server 的 `rds_*` 預存程序與 Task
@@ -495,11 +498,11 @@ variable "backup_prefix" {
 }
 
 resource "aws_db_subnet_group" "database" {
-  name       = "rds-database-subenet-group"
+  name       = "rds-database-subnet-group"
   subnet_ids = var.private_subnet_ids
 
   tags = {
-    Name = "rds-database-subenet-group"
+    Name = "rds-database-subnet-group"
   }
 }
 

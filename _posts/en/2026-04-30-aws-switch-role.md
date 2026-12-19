@@ -7,8 +7,11 @@ categories: [AWS]
 tags: [AWS, IAM, IAM Role]
 keywords: [IAM Role, Switch Role]
 date: 2026-4-30
+last_modified_at: 2026-12-19
 lang: en
 ---
+
+**To use Switch Role, create an IAM role in the target AWS account whose trust policy allows a specific principal from the source account to call `sts:AssumeRole`, give that source principal `sts:AssumeRole` permission on the role, then choose `Switch role` from the account menu in the Console and enter the target account ID and role name.** The role's permission policy decides what you can do after switching, and you can add an MFA condition to the trust policy for stricter control; you cannot switch roles while signed in as the root user. This lets engineers work in a low-privilege account day to day and enter sensitive accounts such as production only when needed, with every switch recorded in CloudTrail.
 
 There are many ways to sign in to AWS Cloud Console:
 
@@ -28,9 +31,9 @@ then switch into another AWS account
 
 using Switch Role.
 
-This article introduces this method
+The sections below compare it with the other sign-in methods,
 
-and how to set it up.
+then walk through the setup and common errors.
 
 ## Comparing Sign-in Methods with a Diagram
 

@@ -10,7 +10,10 @@ tags: [AWS, S3, CloudWatch, Terraform]
 keywords: [AWS, Amazon S3, CloudWatch, S3 Metrics, S3 Request Metrics, Terraform]
 lang: en
 date: 2026-07-09
+last_modified_at: 2026-12-19
 ---
+
+**To enable Amazon S3 Request Metrics, create a metrics configuration on the bucket: in the S3 console under Metrics → Request metrics → Create filter, or with `aws s3api put-bucket-metrics-configuration`, Terraform `aws_s3_bucket_metric`, or CloudFormation `MetricsConfigurations`.** By default, S3 only sends daily Storage Metrics such as `BucketSizeBytes` and `NumberOfObjects`. A Request Metrics configuration adds one-minute metrics such as `AllRequests`, `GetRequests`, `PutRequests`, `4xxErrors`, `5xxErrors`, `FirstByteLatency`, and `TotalRequestLatency` to the CloudWatch `AWS/S3` namespace. A configuration can cover the entire bucket or be filtered by prefix, object tag, or Access Point, and data appears roughly 15 minutes after CloudWatch starts tracking it. Request Metrics are billed at CloudWatch rates and delivered on a best-effort basis, so use them for dashboards and alarms, not as an audit log.
 
 Amazon S3 is one of the oldest and most widely used services on AWS. In addition to storing files, it is commonly used for backups, static website assets, data lakes, and application uploads.
 
@@ -21,7 +24,7 @@ After creating a bucket, you can find capacity metrics such as `BucketSizeBytes`
 - Is S3 response time increasing?
 - Which prefix receives the most traffic?
 
-To answer these questions, you need to enable Amazon S3 Request Metrics. This article first explains the different types of S3 metrics, then shows how to enable Request Metrics with the AWS Management Console, AWS CLI, Terraform, and CloudFormation.
+To answer these questions, you need to enable Amazon S3 Request Metrics. The sections below first explain the different types of S3 metrics, then walk through enabling Request Metrics with the AWS Management Console, AWS CLI, Terraform, and CloudFormation.
 
 ## What CloudWatch Metrics Does S3 Provide?
 

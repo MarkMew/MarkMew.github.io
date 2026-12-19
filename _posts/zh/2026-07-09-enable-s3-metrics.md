@@ -8,7 +8,10 @@ categories: [AWS, S3]
 tags: [AWS, S3, CloudWatch, Terraform]
 keywords: [AWS, Amazon S3, CloudWatch, S3 Metrics, S3 Request Metrics, Terraform]
 date: 2026-07-09
+last_modified_at: 2026-12-19
 ---
+
+**啟用 Amazon S3 Request Metrics 的方法，是在 bucket 上建立一個 metrics configuration：在 S3 Console 的 Metrics → Request metrics → Create filter 建立，或使用 `aws s3api put-bucket-metrics-configuration`、Terraform 的 `aws_s3_bucket_metric`、CloudFormation 的 `MetricsConfigurations`。** S3 預設只提供每天更新一次的 Storage Metrics，例如 `BucketSizeBytes` 和 `NumberOfObjects`；建立 Request Metrics 設定後，CloudWatch 的 `AWS/S3` namespace 才會出現每分鐘的 `AllRequests`、`GetRequests`、`PutRequests`、`4xxErrors`、`5xxErrors`、`FirstByteLatency` 與 `TotalRequestLatency` 等指標。一個設定可以涵蓋整個 bucket，也可以用 prefix、物件標籤或 Access Point 篩選，資料大約在 CloudWatch 開始追蹤後 15 分鐘出現。Request Metrics 依 CloudWatch 標準費率計費，且採 best-effort 傳送，適合用於儀表板與告警，而不是稽核紀錄。
 
 Amazon S3 是 AWS 歷史最悠久、也最常使用的服務之一。除了存放檔案，它也經常作為備份空間、靜態網站來源、Data Lake，或應用程式上傳檔案的目的地。
 
@@ -19,7 +22,7 @@ Amazon S3 是 AWS 歷史最悠久、也最常使用的服務之一。除了存�
 - S3 回應時間是否變慢？
 - 哪一個 prefix 的流量最大？
 
-這時便需要啟用 Amazon S3 Request Metrics。本文會先說明不同 S3 指標的差異，再分別示範如何透過 AWS Management Console、AWS CLI、Terraform 與 CloudFormation 啟用它。
+這時便需要啟用 Amazon S3 Request Metrics。以下先說明不同 S3 指標的差異，再依序示範如何透過 AWS Management Console、AWS CLI、Terraform 與 CloudFormation 啟用它。
 
 ## S3 有哪些 CloudWatch 指標？
 

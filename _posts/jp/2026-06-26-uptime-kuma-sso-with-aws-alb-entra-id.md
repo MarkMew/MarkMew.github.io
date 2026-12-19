@@ -8,8 +8,11 @@ tags: [DevOps, Observability, monitor, ALB]
 keywords: [DevOps, Observability, monitor, uptime-kuma, AWS, AWS ALB, Entra ID, OIDC, SSO]
 lang: ja
 date: 2026-06-26
+last_modified_at: 2026-12-19
 mermaid: true
 ---
+
+**Uptime Kuma に SSO を追加するには、AWS Application Load Balancer の背後に置き、HTTPS リスナーに `authenticate-oidc` アクションを追加して Microsoft Entra ID のアプリの登録でサインインさせてから Uptime Kuma のターゲットグループへ転送し、二重ログインを避けるために Uptime Kuma の組み込み認証を無効化します。** アプリの登録には `Web` のリダイレクト URI `https://your-domain/oauth2/idpresponse` とクライアントシークレットが必要で、ALB には Entra ID v2.0 の issuer、authorization、token、user info の各エンドポイントと `openid email profile` スコープを設定します。リスナーは Terraform、AWS Load Balancer Controller の Kubernetes Ingress アノテーション、AWS Console のいずれでも設定できます。特定のユーザーやグループだけに制限したい場合はエンタープライズアプリケーションで `Assignment required?` を `Yes` にし、ALB が実質的なセキュリティ境界になるため、Uptime Kuma には ALB からしか到達できないようにしておきます。
 
 ## Uptime Kuma とは
 

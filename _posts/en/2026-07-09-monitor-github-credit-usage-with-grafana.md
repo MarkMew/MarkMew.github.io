@@ -10,7 +10,10 @@ tags: [GitHub, GitHub Copilot]
 keywords: [GitHub, GitHub Copilot, Grafana, GitHub API]
 lang: en
 date: 2026-07-09
+last_modified_at: 2026-12-19
 ---
+
+**To monitor GitHub Copilot Credit usage in Grafana, run a scheduled job that downloads the Organization's Copilot metrics report through the GitHub API and writes it into the inline JSON of a Grafana Infinity panel through the Grafana API.** You need a fine-grained personal access token whose Owner is the Organization with the `Organization Copilot metrics` permission, the `yesoreyeram-infinity-datasource` plugin, and a Grafana Service Account Token. The job calls `/orgs/{org}/copilot/metrics/reports/users-28-day/latest`, merges the NDJSON reports into one JSON array with `jq --slurp`, and saves the Dashboard through `/api/dashboards/db`. In the panel, type `day`, `user_login`, and `ai_credits_used` up front, then use `Group by` (SUM) and `Sort by` to rank users by usage over the last 28 days; for long-term retention, store the data in a database instead.
 
 Since the GitHub Copilot update on June 1, usage-based billing has made it more important to monitor each user's Credit usage.
 
@@ -18,7 +21,7 @@ Although GitHub already provides `Budgets and alerts`, which lets administrators
 
 So I wanted to pull GitHub Copilot usage data out of GitHub and display it in an existing Grafana Dashboard. This keeps GitHub focused on development and source code management, while usage monitoring and alerting stay inside Grafana, keeping the monitoring workflow consistent.
 
-This article records the full flow: creating a GitHub Token, preparing a Grafana Dashboard, using a cronjob to fetch Copilot metrics, and finally updating the Infinity panel data in Grafana through the Grafana API.
+The sections below walk through the full flow: creating a GitHub Token, preparing a Grafana Dashboard, using a cronjob to fetch Copilot metrics, and finally updating the Infinity panel data in Grafana through the Grafana API.
 
 ## Prerequisites
 
@@ -48,7 +51,7 @@ When creating the Token, pay special attention to the Owner field. Select the Or
 If the Owner is correctly set to the Organization, you will be able to find `Organization Copilot metrics` under `Add permissions`. After creating the Token, you will receive a token in a format similar to the following:
 
 ```plaintext
-ghp_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+github_pat_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 ```
 
 > Store it securely. GitHub only shows the Token once when it is created.

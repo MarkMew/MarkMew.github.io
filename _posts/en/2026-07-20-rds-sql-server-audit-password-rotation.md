@@ -10,7 +10,10 @@ tags: [Database, RDS, SQL Server]
 keywords: [Database, AWS, RDS, SQL Server, SQL Server Audit, Secrets Manager, Password Rotation]
 lang: en
 date: 2026-07-20
+last_modified_at: 2026-12-19
 ---
+
+**To enable auditing on RDS for SQL Server, add the `SQLSERVER_AUDIT` option to the DB instance's option group with an IAM role that can write to an S3 bucket, then create a server audit and audit specification inside SQL Server; to rotate the master password, switch the master credentials to RDS-managed credentials in AWS Secrets Manager.** The option only lets RDS upload audit files to S3; which events are recorded is decided by the audit specifications in SQL Server, whose `FILEPATH` must be `D:\rdsdbdata\SQLAudit` and whose `MAXSIZE` must be between 2 MB and 50 MB. Adding the option does not require a reboot, but in a Multi-AZ deployment server audits are not replicated to the secondary and must be recreated after failover. With Secrets Manager, RDS generates the master password, stores it as a secret, and keeps the database in sync on each rotation, which runs every seven days by default.
 
 In the previous article, [AWS SQL Server Setup Tutorial: A Complete Walkthrough from Creation to Connection](/en/posts/how-to-set-up-rds-sql-server/), we walked through the basic RDS for SQL Server setup, including the DB subnet group, DB parameter group, option group, S3, IAM, backup and restore, and connection testing.
 
@@ -21,7 +24,7 @@ Production environments also care about two things:
 - Who performed which database operations, and whether those actions leave traceable audit records.
 - Whether database passwords are still stored and updated manually, or have been moved into a manageable rotation process.
 
-This article continues from the previous RDS for SQL Server setup and adds two common advanced settings: SQL Server Audit and master user password rotation.
+The sections below build on the previous RDS for SQL Server setup and walk through these two common advanced settings: SQL Server Audit and master user password rotation.
 
 ## Audit Configuration
 

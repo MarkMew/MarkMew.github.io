@@ -8,7 +8,10 @@ tags: [AWS, EC2, SSM, State Manager]
 keywords: [AWS State Manager, Run Command, EC2, Association, 自動化]
 lang: zh-TW
 date: 2026-05-16
+last_modified_at: 2026-12-19
 ---
+
+**State Manager 是透過 Association 依排程執行 SSM Document，讓 EC2 持續維持在期望狀態的功能；一個 Association 包含 Document、目標（Instance ID 或 Tag）、排程（例如 `cron(...)` 或 `rate(...)`）與參數。** 和 Run Command 相比，Association 有版本管理、會保留執行歷史與合規狀態，而且符合 Tag 的新 EC2 會自動納入。常見用途包括用 `AWS-RunPatchBaseline` 定期上 Patch、確保服務持續運行、清理暫存檔，以及定期更新密碼。密碼等機敏參數應該放在 Parameter Store 或 Secrets Manager，而不是直接寫在 Association 裡。
 
 在上一篇文章中，
 
@@ -21,6 +24,8 @@ date: 2026-05-16
 單純使用 Run Command 就會顯得不夠方便。
 
 這時候，`State Manager` 就是你需要的工具。
+
+以下依序說明它和 Run Command 的差異、定期更新密碼的實作範例，以及版本管理、常見使用場景與問題排查。
 
 ## 什麼是 State Manager
 
@@ -116,8 +121,7 @@ mainSteps:
 
 ```bash
 aws ssm create-association \
-  --name "UpdateWebUserPassword" \
-  --document-name "Custom-UpdatePassword" \
+  --name "Custom-UpdatePassword" \
   --targets "Key=tag:Role,Values=WebServer" \
   --schedule-expression "cron(0 2 1 * ? *)" \
   --parameters "NewPassword=SecurePass123!" \
@@ -263,7 +267,7 @@ aws ssm describe-association-execution-targets \
 
 ### 3. 想要立即執行 Association 而不等排程
 
-可以使用 `apply-association-now`：
+可以使用 `start-associations-once`：
 
 ```bash
 aws ssm start-associations-once \

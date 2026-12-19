@@ -8,13 +8,16 @@ tags: [AWS, EC2, IAM, SSM]
 keywords: [AWS Systems Manager, Patch Manager, EC2, Auto Patching]
 lang: ja
 date: 2026-05-03
+last_modified_at: 2026-12-19
 ---
+
+**Patch Manager で EC2 のパッチを自動適用するには、自動承認ルールを持つ Patch Baseline を作成し、cron でスケジュールした Maintenance Window に `AWS-RunPatchBaseline` を実行する Run Command タスクを登録して、Operation を `Scan` または `Install` に設定します。** 前提として、EC2 が Systems Manager の管理下にある（IAM Role に `AmazonSSMManagedInstanceCore`、SSM Agent が稼働、エンドポイントに到達可能）必要があります。まず数週間 `Scan` で運用してから `Install` に切り替え、本番環境は Baseline や Patch Group を分けて承認遅延を長めに設定するのが安全です。結果は Patch Manager の Compliance 画面に Compliant / Non-compliant として表示されます。
 
 Session Manager を設定し、SSM Agent が稼働している状態まで来たら、
 
 次は OS パッチの管理を自動化する番です。
 
-それが `Patch Manager` です。
+それが `Patch Manager` です。以下では、動作モード、スケジュール設定の手順、ベストプラクティス、トラブルシューティングを順に説明します。
 
 ## Patch Manager とは
 
@@ -28,7 +31,7 @@ Session Manager を設定し、SSM Agent が稼働している状態まで来た
 
 1. パッチスキャン：利用可能なパッチを検出
 2. パッチインストール：定期的または手動でパッチを適用
-3. コンプライアンスレポート：フロート全体のパッチ状況を集約
+3. コンプライアンスレポート：フリート全体のパッチ状況を集約
 4. 除外ルール：特定パッチをスキップ可能
 
 手動で各サーバに SSH して更新する、
@@ -40,7 +43,7 @@ Patch Manager の利点は：
 1. ポリシーの一元管理
 2. 監査ログとコンプライアンスレポート
 3. 柔軟なスケジューリング（メンテナンスウィンドウ）
-4. 失敗時の自動ロールバック
+4. パッチ適用後の再起動の制御（`RebootIfNeeded` / `NoReboot`）
 
 ## 事前準備
 
@@ -153,7 +156,7 @@ Systems Manager から Maintenance Windows へ。
    - Instance ID を直接指定
 5. Parameters：
    - Operation：`Install`（スキャン + 適用）または `Scan`（スキャンのみ）
-   - Baseline Override：複数 Baseline がある場合は指定
+   - Baseline Override（任意）：Baseline を記述した JSON ファイルの S3 パスを指定し、実行時にデフォルトの Baseline を上書き
 
 ### ステップ 4: スケジュール実行を待機
 

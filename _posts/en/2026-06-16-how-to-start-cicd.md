@@ -8,7 +8,10 @@ tags: [CICD, DevOps, SRE, Platform Engineering]
 keywords: [CICD, CI, CD, DevOps, SRE, Platform Engineering, Automated Deployment]
 lang: en
 date: 2026-06-16
+last_modified_at: 2026-12-19
 ---
+
+**Start CI/CD by putting all code in version control, then automate the deployment of one service to a test environment before extending the same pipeline to production.** For automated deployment, focus on three areas: a repeatable deployment workflow that runs the same steps in every environment, environment-specific settings and secrets kept out of code and Git, and least-privilege permissions for the CI/CD system on the target environment. A minimum viable pipeline is enough to begin: a push or merge request runs tests, builds the artifact, deploys it automatically to test, and deploys to production after manual approval, then notifies the team. Add rollback strategies, health checks, and alerting once that baseline is stable.
 
 DevOps is probably a term many people are already tired of hearing.
 
@@ -42,9 +45,9 @@ Instead, I will take a more practical approach.
 
 Before talking too much about DevOps,
 
-let's start with CI/CD
+let's start with CI/CD.
 
-and make day-to-day development and deployment more stable and easier to work with.
+The sections below cover why it comes first, why version control is step zero, the three key areas of automated deployment, and a minimum viable workflow.
 
 ## Why Start with CI/CD
 
@@ -130,7 +133,7 @@ the source code may not be in version control at all.
 
 Even if you use Lambda `Versions`,
 
-what it actually does is create a snapshot of the runtime, environment variables, and Lambda configuration.
+what it actually does is create an immutable snapshot of the deployed code package together with the runtime, environment variables, and Lambda configuration.
 
 That is not the same as source code version control.
 

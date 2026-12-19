@@ -8,9 +8,11 @@ categories: [AWS, S3]
 tags: [AWS, S3, S3 Vector, RAG]
 keywords: [AWS, S3, S3 Vector, RAG]
 date: 2026-4-18
-last_modified_at: 2026-11-05
+last_modified_at: 2026-12-19
 lang: ja
 ---
+
+**Amazon S3 Vectors（S3 Vector Bucket）は、RAG の検索ステップを支える低コストなベクトルストアとして使えます。Bedrock の Amazon Nova Multimodal Embeddings などのモデルでデータを埋め込みベクトルに変換し、`PutVectors` でベクトル Index に書き込み、`QueryVectors` で類似度の高い項目を取得します。** この記事の例では、通常の S3 バケットにある商品カタログ画像を `amazon.nova-2-multimodal-embeddings-v1:0`（`us-east-1` で呼び出し）で 1,024 次元のベクトルに変換し、画像の S3 URI をメタデータとしてコサイン距離の Index に保存したうえで、「purple lingerie」などのテキストで検索します。実装には `bedrock:InvokeModel`、S3、`s3vectors` の権限が必要で、Vector Bucket は CloudShell から `aws s3vectors create-vector-bucket` で作成します。S3 Vectors は全文索引や高度なスコアリングを提供しないため、PoC や低トラフィック用途に向いており、データ量や検索要件が大きくなったら専用のベクトル DB や検索基盤への移行を検討します。
 
 S3（Simple Storage Service）は、AWS が初期から提供している代表的なサービスの一つです。
 
@@ -26,7 +28,7 @@ AWS は 2025 年に S3 Vector Bucket を公開し、
 
 ベクトルデータの保存先として使えるようになりました。
 
-この記事では、
+以下では、RAG とベクトルデータの背景を説明したうえで、
 
 S3 Vector Bucket を RAG の保存基盤として使い、
 
@@ -266,7 +268,7 @@ Bucket 作成後、S3 Console で `markmew-bra-image` を開き、右上の **Up
 
 ![アップロード結果](/assets/img/amazon_s3_bra_image_upload_result.png)
 
-### Step 3: Index を作成し、ベクトル書き込みと検索を実行する
+### Step 4: Index を作成し、ベクトル書き込みと検索を実行する
 
 Vector Bucket の作成を確認したら、次の Python スクリプトを実行します。Index 作成、S3 画像のベクトル化、ベクトル書き込み、テキスト検索テストまでを順に行います。
 
@@ -346,7 +348,7 @@ def process_images_with_nova_fixed():
                         "embeddingPurpose": "GENERIC_INDEX",  # 必須パラメータ
                         "embeddingDimension": EMBEDDING_DIMENSION,
                         "image": {
-                            "format": "webp" if key.lower().endswith('.webp') else "jpeg",
+                            "format": "webp" if key.lower().endswith('.webp') else "png" if key.lower().endswith('.png') else "jpeg",
                             "source": {
                                 "bytes": base64.b64encode(image_bytes).decode('utf-8')
                             }
@@ -475,7 +477,7 @@ def query_by_image_with_nova_fixed(image_key, top_k=5):
                 "embeddingPurpose": "GENERIC_RETRIEVAL",  # 検索時は RETRIEVAL を使用
                 "embeddingDimension": EMBEDDING_DIMENSION,
                 "image": {
-                    "format": "webp" if image_key.lower().endswith('.webp') else "jpeg",
+                    "format": "webp" if image_key.lower().endswith('.webp') else "png" if image_key.lower().endswith('.png') else "jpeg",
                     "source": {
                         "bytes": base64.b64encode(image_bytes).decode('utf-8')
                     }

@@ -8,7 +8,10 @@ tags: [AWS, SSM, State Manager, Systems Manager, ISO, Audit, Inventory, Complian
 keywords: ["AWS Systems Manager", "インベントリ", "ソフトウェアインベントリ", "パッチ管理", "メンテナンスウィンドウ", "AppConfig", "Parameter Store", "ISO監査", "運用自動化", "構成管理"]
 lang: ja
 date: 2026-06-13
+last_modified_at: 2026-12-19
 ---
+
+**Session Manager、Run Command、Patch Manager、State Manager に加えて、Systems Manager にはソフトウェア資産を収集する Inventory、パッチや Association の状態を追跡する Compliance、変更時間帯を管理する Maintenance Window、そして構成管理のための AppConfig と Parameter Store があります。** Inventory は通常、State Manager の Association で `AWS-GatherSoftwareInventory` を定期実行して収集します。AppConfig はアプリケーションの動的な設定や Feature Flag を段階的にデプロイでき、Parameter Store は階層的な名前でパラメータを一元管理し、バージョン管理と `SecureString` の KMS 暗号化に対応します。これらを組み合わせることで、ISO 監査で求められる資産記録、変更時間帯、実行証跡をそろえられます。
 
 前回の記事では、Systems Manager のいくつかの機能を紹介しました。
 
@@ -28,7 +31,7 @@ Patch をスケジュールして脆弱性を修正できます。
 
 もちろん、ISO が求める要件はこれらだけではありません。
 
-この記事では、運用管理に役立つ追加の Systems Manager 機能を補足して説明します。
+以下では、運用管理に役立つ残りの Systems Manager 機能を順に補足し、最後に ISO 監査との関係を整理します。
 
 ## Inventory（ソフトウェア一覧）
 

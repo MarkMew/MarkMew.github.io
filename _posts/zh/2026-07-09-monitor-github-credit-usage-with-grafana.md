@@ -9,7 +9,10 @@ categories: [GitHub]
 tags: [GitHub, GitHub Copilot]
 keywords: [GitHub, GitHub Copilot, Grafana, GitHub API]
 date: 2026-07-09
+last_modified_at: 2026-12-19
 ---
+
+**要在 Grafana 監控 GitHub Copilot Credit 用量，可以用排程定期透過 GitHub API 下載 Organization 的 Copilot metrics report，再透過 Grafana API 寫進 Infinity panel 的 inline JSON。** 事前需要準備 Owner 選擇 Organization、並勾選 `Organization Copilot metrics` 權限的 Fine-grained personal access token，安裝 `yesoreyeram-infinity-datasource` 套件，以及一組 Grafana Service Account Token。排程會呼叫 `/orgs/{org}/copilot/metrics/reports/users-28-day/latest`，用 `jq --slurp` 把 NDJSON 報表合併成一個 JSON 陣列，再透過 `/api/dashboards/db` 儲存 Dashboard。Panel 中要先定義 `day`、`user_login` 與 `ai_credits_used` 的欄位型態，再用 `Group by`（SUM）與 `Sort by` 做出最近 28 天的使用者用量排行；如果需要長期保存，建議改把資料寫進資料庫。
 
 GitHub Copilot 自從 6/1 大改版以後，開始以用量計價，因此監控使用者的 Credit 用量也變得更重要。
 
@@ -17,7 +20,7 @@ GitHub 本身雖然已經提供 `Budgets and alerts` 功能，可以讓管理者
 
 因此我想把 GitHub Copilot 的用量資料從 GitHub 拉出來，再放到既有的 Grafana Dashboard 中呈現。這樣 GitHub 可以維持在開發與程式碼管理的使用場景，用量監控與告警則回到 Grafana 處理，也能維持既有監控系統的一致性。
 
-這篇文章會記錄完整流程：建立 GitHub Token、準備 Grafana Dashboard、使用 cronjob 抓取 Copilot metrics，最後透過 Grafana API 更新 Dashboard 內的 Infinity panel 資料。
+以下依序說明完整流程：建立 GitHub Token、準備 Grafana Dashboard、使用 cronjob 抓取 Copilot metrics，最後透過 Grafana API 更新 Dashboard 內的 Infinity panel 資料。
 
 ## 前提條件
 
@@ -47,7 +50,7 @@ GitHub 本身雖然已經提供 `Budgets and alerts` 功能，可以讓管理者
 如果 Owner 有正確選到 Organization，就可以在 `Add permissions` 中找到 `Organization Copilot metrics`。成功建立後，你會拿到一組類似下面格式的 token。
 
 ```plaintext
-ghp_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+github_pat_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 ```
 
 > 請務必妥善保管，GitHub 只會在建立當下顯示一次。

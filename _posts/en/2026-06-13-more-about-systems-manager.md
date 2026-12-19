@@ -9,7 +9,10 @@ tags: [AWS, SSM, State Manager, Systems Manager, ISO, Audit, Inventory, Complian
 keywords: ["AWS Systems Manager", "Systems Manager inventory", "SSM inventory", "patch management", "maintenance window", "AppConfig", "Parameter Store", "ISO audit", "automation", "configuration management"]
 lang: en
 date: 2026-06-13
+last_modified_at: 2026-12-19
 ---
+
+**Beyond Session Manager, Run Command, Patch Manager, and State Manager, Systems Manager adds Inventory for software asset lists, Compliance for patch and association status, Maintenance Windows for controlled change windows, and AppConfig and Parameter Store for configuration management.** Inventory is typically collected by a State Manager association that runs `AWS-GatherSoftwareInventory` on a schedule. AppConfig handles dynamic application configuration and feature flags with phased deployments, while Parameter Store keeps hierarchical, versioned parameters, with KMS encryption for `SecureString` values. Together they produce the asset records, change windows, and execution evidence that ISO audits ask for.
 
 In previous posts we covered several Systems Manager capabilities.
 
@@ -29,7 +32,7 @@ That improved control directly relates to ISO auditing.
 
 Of course, ISO requires more than just these features.
 
-In this post I will fill in additional Systems Manager capabilities that help with operational control.
+The sections below fill in the remaining Systems Manager capabilities that help with operational control, then tie them back to ISO audits.
 
 ## Inventory
 

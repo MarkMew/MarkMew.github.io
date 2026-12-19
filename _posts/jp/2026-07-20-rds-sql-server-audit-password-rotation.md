@@ -9,7 +9,10 @@ tags: [Database, RDS, SQL Server]
 keywords: [Database, AWS, RDS, SQL Server, SQL Server Audit, Secrets Manager, Password Rotation]
 lang: ja
 date: 2026-07-20
+last_modified_at: 2026-12-19
 ---
+
+**RDS for SQL Server で監査を有効にするには、DB インスタンスのオプショングループに `SQLSERVER_AUDIT` を追加して S3 バケットへ書き込める IAM ロールを指定し、SQL Server 内でサーバー監査と監査仕様を作成します。マスターパスワードをローテーションするには、マスターユーザーの認証情報を AWS Secrets Manager による RDS 管理に切り替えます。** オプションは RDS が監査ファイルを S3 にアップロードできるようにするだけで、どのイベントを記録するかは SQL Server の監査仕様で決まります。その際、`FILEPATH` は `D:\rdsdbdata\SQLAudit`、`MAXSIZE` は 2 MB から 50 MB の範囲にする必要があります。オプションの追加に再起動は不要ですが、Multi-AZ 構成ではサーバー監査がセカンダリに複製されないため、フェイルオーバー後に作り直す必要があります。Secrets Manager を使うと、RDS がマスターパスワードを生成してシークレットとして保存し、ローテーションのたびにデータベース側も同期します。ローテーションはデフォルトで 7 日ごとです。
 
 前回の記事 [AWS SQL Server 構築チュートリアル：作成から接続までの実践手順](/ja/posts/how-to-set-up-rds-sql-server/) では、RDS for SQL Server の基本構築を一通り整理しました。DB サブネットグループ、DB パラメータグループ、オプショングループ、S3、IAM、バックアップと復元、接続テストまでを扱いました。
 
@@ -20,7 +23,7 @@ date: 2026-07-20
 - 誰が、いつ、どのようなデータベース操作を行ったのかを、追跡可能な監査レコードとして残せるか。
 - データベースパスワードが手動保存、手動更新のままなのか、それとも管理可能なローテーションプロセスに入っているか。
 
-この記事では、前回の RDS for SQL Server 構成を前提に、よく使う応用設定として SQL Server Audit とマスターユーザーパスワードのローテーションを追加します。
+以下では、前回の RDS for SQL Server 構成を前提に、よく使う応用設定である SQL Server Audit とマスターユーザーパスワードのローテーションを順に説明します。
 
 ## 監査設定
 

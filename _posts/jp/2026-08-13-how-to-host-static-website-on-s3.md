@@ -9,7 +9,10 @@ tags: [AWS, S3, Static Website, Terraform]
 keywords: [AWS, Amazon S3, S3 Static Website, S3 Website Hosting, S3 Bucket Policy, Terraform]
 lang: ja
 date: 2026-08-13
+last_modified_at: 2026-12-19
 ---
+
+**Amazon S3 で静的ウェブサイトをホストするには、バケットを作成し、Block Public Access をオフにして、`index.html` などの Index document を指定して Static website hosting を有効にし、パブリックな `s3:GetObject` を許可するバケットポリシーを追加してから、ウェブサイトのファイルをアップロードします。** その後は `http://YOUR_BUCKET_NAME.s3-website-YOUR_REGION.amazonaws.com` のような S3 Website endpoint からサイトにアクセスでき、エラードキュメントやリダイレクトルールもこの endpoint で適用されます。Website endpoint は HTTP のみに対応し、HTTPS には対応していません。HTTPS や証明書付きの独自ドメインが必要な場合は、S3 の前に [CloudFront](/ja/posts/how-to-host-static-website-with-s3-and-cloudfront) を配置します。ポリシーの範囲内のオブジェクトは誰でも読み取れるため、バケットには公開してよいファイルだけを置いてください。同じ構成は Terraform でも管理できます。
 
 Amazon S3 はファイルを保存するだけでなく、静的ウェブサイトを簡単にホストするためにも利用できます。
 
@@ -17,7 +20,7 @@ Amazon S3 はファイルを保存するだけでなく、静的ウェブサイ�
 
 そのため、S3 は PoC（概念実証）だけでなく、設定が簡単で運用負担の少ない静的ウェブサイトホスティングサービスとしても利用できます。
 
-ただし、S3 の静的ウェブサイトホスティングには重要な制限があります。S3 の Website endpoint は HTTP のみに対応しており、HTTPS には対応していません。この記事では、S3 で簡単に動作する静的ウェブサイトを構築し、基本的な設定とアクセス方法を説明します。
+ただし、S3 の静的ウェブサイトホスティングには重要な制限があります。S3 の Website endpoint は HTTP のみに対応しており、HTTPS には対応していません。以下では、S3 で簡単に動作する静的ウェブサイトを順に構築しながら、基本的な設定とアクセス方法を説明します。
 
 ## S3 バケットを作成する
 
@@ -163,7 +166,7 @@ resource "aws_s3_bucket_ownership_controls" "markmew_s3_static_html" {
     bucket = aws_s3_bucket.markmew_s3_static_html.id
     
     rule {
-        object_ownership = "BucketOwnerPreferred"
+        object_ownership = "BucketOwnerEnforced"
     }
 }
 
@@ -174,15 +177,6 @@ resource "aws_s3_bucket_public_access_block" "markmew_s3_static_html" {
     block_public_policy     = false
     ignore_public_acls      = false
     restrict_public_buckets = false
-}
-
-resource "aws_s3_bucket_acl" "markmew_s3_static_html" {
-    depends_on = [
-        aws_s3_bucket_ownership_controls.markmew_s3_static_html,
-        aws_s3_bucket_public_access_block.markmew_s3_static_html,
-    ]
-    bucket = aws_s3_bucket.markmew_s3_static_html.id
-    acl    = "public-read"
 }
 
 resource "aws_s3_bucket_website_configuration" "markmew_s3_static_html" {

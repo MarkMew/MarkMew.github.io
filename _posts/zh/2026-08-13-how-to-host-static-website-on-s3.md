@@ -9,7 +9,10 @@ tags: [AWS, S3, Static Website, Terraform]
 keywords: [AWS, Amazon S3, S3 Static Website, S3 Website Hosting, S3 Bucket Policy, Terraform]
 lang: zh-TW
 date: 2026-08-13
+last_modified_at: 2026-12-19
 ---
+
+**用 Amazon S3 架設靜態網站的步驟是：建立 Bucket、關閉 Block Public Access、啟用 Static website hosting 並設定 `index.html` 等 Index document、加入允許公開 `s3:GetObject` 的 Bucket policy，最後上傳網站檔案。** 完成後即可透過 S3 Website endpoint（例如 `http://YOUR_BUCKET_NAME.s3-website-YOUR_REGION.amazonaws.com`）存取網站，錯誤頁面與重新導向規則也會在這個 endpoint 生效。Website endpoint 只支援 HTTP，不支援 HTTPS；需要 HTTPS 或搭配憑證使用自訂網域時，可以在 S3 前面加上 [CloudFront](/posts/how-to-host-static-website-with-s3-and-cloudfront)。由於任何人都能讀取政策範圍內的物件，Bucket 中只能放可以公開的檔案。同樣的設定也可以用 Terraform 管理。
 
 Amazon S3 除了可以存放檔案，也能用來快速架設靜態網站。
 
@@ -17,7 +20,7 @@ Amazon S3 除了可以存放檔案，也能用來快速架設靜態網站。
 
 因此，S3 不只是適合用來展示概念驗證（PoC），也是一個設定簡單、維運成本低的靜態網站託管服務。
 
-不過，S3 靜態網站託管有一個重要限制：S3 的 Website endpoint 只支援 HTTP，不支援 HTTPS。這篇文章先以簡單可運作的 S3 靜態網站為主，說明基本設定與存取方式。
+不過，S3 靜態網站託管有一個重要限制：S3 的 Website endpoint 只支援 HTTP，不支援 HTTPS。以下先以簡單可運作的 S3 靜態網站為主，依序說明基本設定與存取方式。
 
 ## 建立 S3 Bucket
 
@@ -163,7 +166,7 @@ resource "aws_s3_bucket_ownership_controls" "markmew_s3_static_html" {
     bucket = aws_s3_bucket.markmew_s3_static_html.id
     
     rule {
-        object_ownership = "BucketOwnerPreferred"
+        object_ownership = "BucketOwnerEnforced"
     }
 }
 
@@ -174,15 +177,6 @@ resource "aws_s3_bucket_public_access_block" "markmew_s3_static_html" {
     block_public_policy     = false
     ignore_public_acls      = false
     restrict_public_buckets = false
-}
-
-resource "aws_s3_bucket_acl" "markmew_s3_static_html" {
-    depends_on = [
-        aws_s3_bucket_ownership_controls.markmew_s3_static_html,
-        aws_s3_bucket_public_access_block.markmew_s3_static_html,
-    ]
-    bucket = aws_s3_bucket.markmew_s3_static_html.id
-    acl    = "public-read"
 }
 
 resource "aws_s3_bucket_website_configuration" "markmew_s3_static_html" {

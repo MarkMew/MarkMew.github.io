@@ -9,13 +9,16 @@ tags: [AWS, Cost Management]
 keywords: [AWS, Cost Management, FinOps, Savings Plans, Reserved Instances, Spot Instance]
 lang: en
 date: 2026-07-03
+last_modified_at: 2026-12-19
 ---
+
+**To optimize AWS costs, first make spending visible and attributable, then delete resources that no longer provide value, right-size what remains based on actual usage, and only then buy Reserved Instances or Savings Plans for the stable baseline.** Tag resources with keys such as Owner, Application, and Environment and activate them as Cost Allocation Tags so Cost Explorer can break the bill down. Use Compute Optimizer together with memory and I/O metrics, not CPU alone, when right-sizing, and purchase commitments in stages while watching Coverage and Utilization. Beyond instances, run interruptible workloads on Spot, consolidate low-traffic ALBs, schedule non-production shutdowns, and review NAT Gateway, data transfer, and log retention costs.
 
 Cloud services have lowered the barrier to building infrastructure. Launching an EC2 instance or creating an RDS database now takes only a few minutes. But because resources are so easy to create, expired test environments, unused disks, and obsolete backups can also remain on the bill for months.
 
 As a system gradually moves to AWS, higher costs do not necessarily mean waste. More users, better availability, and more complete redundancy all cost money. The real questions are whether we can explain the purpose of every expense and whether we are obtaining the performance and reliability we need at a reasonable price.
 
-This article summarizes the approach I have used in cost optimization projects. The essential order is:
+The sections below walk through the approach I have used in cost optimization projects, in this order:
 
 1. Make costs visible and attributable.
 2. Remove resources that no longer provide value.

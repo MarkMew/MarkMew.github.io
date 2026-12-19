@@ -9,7 +9,10 @@ tags: [AWS, S3, CloudFront, Terraform, Static Website]
 keywords: [AWS, Amazon S3, CloudFront, Origin Access Control, OAC, Static Website, Terraform, HTTPS]
 lang: ja
 date: 2026-08-15
+last_modified_at: 2026-12-19
 ---
+
+**Amazon S3 と CloudFront で静的ウェブサイトをホストするには、S3 バケットをプライベートのまま、Website endpoint ではなく通常の S3 REST endpoint を CloudFront のオリジンにし、Origin Access Control（OAC）とバケットポリシーでその distribution だけにオブジェクトの読み取りを許可します。** バケットは Block Public Access を有効のまま `Bucket owner enforced` を使い、S3 の静的ウェブサイトホスティングは有効にしません。distribution では Default root object を `index.html`、Viewer protocol policy を Redirect HTTP to HTTPS に設定し、プライベートな S3 オリジンは存在しないオブジェクトに対して通常 `403` を返すため、`403` と `404` をカスタムエラーページに対応させます。カスタムドメインを使う場合は ACM 証明書を `us-east-1` で発行し、ファイルを更新したら CloudFront の invalidation を作成して新しいバージョンを配信します。
 
 前回の記事では、[Amazon S3 だけで静的ウェブサイトをホストする方法](/ja/posts/how-to-host-static-website-on-s3/)を紹介しました。この方法は簡単ですが、S3 Website endpoint は HTTP のみに対応しており、バケットのコンテンツをパブリックに読み取れる状態にする必要があります。
 
@@ -19,7 +22,7 @@ HTTPS、カスタムドメイン、キャッシュ、そしてより明確なオ
 ユーザー -- HTTPS --> CloudFront -- OAC / SigV4 --> プライベート S3 バケット
 ```
 
-この記事では、通常の S3 バケット endpoint を CloudFront のオリジンとして使用します。S3 の静的ウェブサイトホスティングは有効にせず、バケットも公開しません。CloudFront は Origin Access Control（OAC）でリクエストに署名するため、指定した CloudFront distribution だけがバケット内のオブジェクトを読み取れます。
+以下では、通常の S3 バケット endpoint を CloudFront のオリジンとして使用します。S3 の静的ウェブサイトホスティングは有効にせず、バケットも公開しません。CloudFront は OAC でリクエストに署名するため、指定した CloudFront distribution だけがバケット内のオブジェクトを読み取れます。まず Console での設定手順を説明し、最後に同じ構成の Terraform 設定を紹介します。
 
 ## S3 Website endpoint と CloudFront オリジンの違い
 

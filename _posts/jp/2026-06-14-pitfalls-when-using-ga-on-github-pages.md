@@ -8,12 +8,14 @@ tags: [GitHub, GitHub Pages, Google Search Console, SEO]
 keywords: [GitHub, GitHub Pages, Google Search Console, SEO]
 lang: ja
 date: 2026-06-14
-last_modified_at: 2026-11-05
+last_modified_at: 2026-12-19
 ---
 
-この記事は、GitHub Pages のサイトをカスタムドメインに移行した際に経験したサイトマップの取得エラーについての記録です。移行後に Search Console がサイトマップを取得できるようになりましたが、その前後関係だけでは、カスタムドメインが必要だった、あるいはインデックス登録が速くなったとは言えません。`github.io` のサイトでもサイトマップは送信できます。
+**GitHub Pages のサイトマップが Search Console で `取得できませんでした` と表示されたら、DNS の変更やドメインの購入を考える前に、サイトマップの正確な URL、HTTP 応答、robots.txt、リダイレクト、送信先のプロパティを確認してください。カスタムドメインは必須ではなく、`github.io` のサイトでもサイトマップは送信できます。** Google は [Search Console のサイトマップレポートのヘルプ](https://support.google.com/webmasters/answer/7451001)で取得エラーの原因を複数挙げていますが、ドメインの購入はその条件に含まれていません。ローカルの `curl` では Google が送るすべてのリクエストを再現できないため、レポートのエラー詳細から原因を絞り込みます。私の場合は、Cloudflare で取得したカスタムドメインに移行し、新しい Search Console プロパティから送信した後に取得できるようになりましたが、どの変更が効いたのかは分からず、送信に成功してもインデックス登録が保証されるわけではありません。
 
-`取得できませんでした` と表示されたら、まずサイトマップの正確な URL、HTTP 応答、robots.txt、リダイレクト、送信先のプロパティを確認してください。Google が挙げる原因は [Search Console のサイトマップレポートのヘルプ](https://support.google.com/webmasters/answer/7451001)で確認できます。
+この記事は、GitHub Pages のサイトをカスタムドメインに移行した際に経験したサイトマップの取得エラーについての記録です。移行後に Search Console がサイトマップを取得できるようになりましたが、その前後関係だけでは、カスタムドメインが必要だった、あるいはインデックス登録が速くなったとは言えません。
+
+以下では、試した修正、確認できたこととできなかったこと、最終的に Cloudflare と GitHub Pages で行ったカスタムドメインの設定を順に見ていきます。
 
 ## ハマった経緯
 
@@ -94,6 +96,7 @@ OS レベルで触れない部分も多くあります。
 
 それでも最終的に GSC には採用されませんでした。
 
+{% raw %}
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
@@ -111,6 +114,7 @@ OS レベルで触れない部分も多くあります。
 
 </urlset>
 ```
+{% endraw %}
 
 #### この事例で確認できたこと
 

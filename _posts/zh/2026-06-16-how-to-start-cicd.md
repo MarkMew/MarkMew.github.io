@@ -7,7 +7,10 @@ categories: [CICD]
 tags: [CICD, DevOps, SRE, Platform Engineering]
 keywords: [CICD, CI, CD, DevOps, SRE, Platform Engineering, 自動部署]
 date: 2026-06-16
+last_modified_at: 2026-12-19
 ---
+
+**導入 CI/CD 的第一步是先把程式碼放進版控，接著把單一服務自動部署到測試環境，穩定後再把同一條流程延伸到正式環境。** 自動部署建議先處理三件事：可重複執行、各環境步驟一致的部署流程；與程式碼分離、不進 Git 的環境變數與機密資訊；以及依最小權限原則授予 CI/CD 系統的目標環境權限。一開始只要有最小可行流程就夠了：push 或 merge request 觸發測試、建置部署產物、自動部署到測試環境、人工核准後部署到正式環境，最後通知團隊結果。等這條基本流程穩定後，再逐步加入回滾策略、部署後健康檢查與告警。
 
 DevOps 相信已經是很多人聽到有點疲乏的名詞。
 
@@ -39,9 +42,9 @@ DevOps 相信已經是很多人聽到有點疲乏的名詞。
 
 在開始談 DevOps 之前，
 
-我們可以如何先從 CI/CD 開始，
+我們可以如何先從 CI/CD 開始。
 
-讓日常開發與部署工作變得更穩定、更順手。
+以下依序說明為什麼先做 CI/CD、為什麼程式碼進版控是第一步、自動部署的三個重點，以及最小可行流程。
 
 ## 為什麼是 CI/CD
 
@@ -127,7 +130,7 @@ AWS Cloud Console 提供了很方便的開發環境，
 
 即使使用 AWS Lambda 本身的 `Versions`，
 
-它的實際行為也是將 runtime、environment variables 和 Lambda 設定做成一份快照。
+它的實際行為也是將當下部署的程式碼套件連同 runtime、environment variables 和 Lambda 設定做成一份不可變的快照。
 
 這並不是我們期待的程式碼版控。
 

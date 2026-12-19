@@ -8,13 +8,16 @@ tags: [AWS, Cost Management]
 keywords: [AWS, Cost Management, FinOps, Savings Plans, Reserved Instances, Spot Instance]
 lang: zh-TW
 date: 2026-07-03
+last_modified_at: 2026-12-19
 ---
+
+**AWS 成本優化要先讓成本可以被看見與歸屬，接著清除沒有價值的資源、依真實用量調整規格，最後才針對穩定的基礎用量購買 Reserved Instances 或 Savings Plans。** 資源應加上 Owner、Application、Environment 等標籤，並啟用為 Cost Allocation Tags，才能在 Cost Explorer 中拆解帳單。調整規格時要搭配 Compute Optimizer 與記憶體、I/O 等指標，不能只看 CPU；長期承諾則分階段購買，並觀察 Coverage 與 Utilization。除了機器本身，也可以把可中斷的工作改用 Spot、合併低流量的 ALB、讓非正式環境排程關機，並檢查 NAT Gateway、資料傳輸與 Log 保留期限的費用。
 
 雲端服務降低了建置基礎設施的門檻。現在要啟動一台 EC2、建立一個 RDS，往往只需要幾分鐘；但也正因為建立資源太容易，過期的測試環境、沒有人使用的磁碟，以及不再需要的備份，很容易在帳單裡留上幾個月。
 
 當系統逐步搬上 AWS，成本增加不一定代表浪費。使用者變多、可用性提高、備援變完整，本來就會產生費用。真正需要處理的是：我們能不能說明每一筆成本的用途，並以合理的價格取得需要的效能與可靠性？
 
-這篇文章整理我實際參與成本優化時使用的方法。核心順序是：
+以下依序說明我實際參與成本優化時使用的方法，核心順序是：
 
 1. 先讓成本可以被看見與歸屬。
 2. 清除沒有價值的資源。

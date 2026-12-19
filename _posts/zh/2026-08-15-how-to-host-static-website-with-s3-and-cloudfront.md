@@ -9,7 +9,10 @@ tags: [AWS, S3, CloudFront, Terraform, Static Website]
 keywords: [AWS, Amazon S3, CloudFront, Origin Access Control, OAC, Static Website, Terraform, HTTPS]
 lang: zh-TW
 date: 2026-08-15
+last_modified_at: 2026-12-19
 ---
+
+**用 Amazon S3 搭配 CloudFront 架設靜態網站的做法是：讓 S3 Bucket 保持私有，以一般的 S3 REST endpoint（而不是 Website endpoint）作為 CloudFront origin，再透過 Origin Access Control（OAC）與 Bucket policy，只允許這個 distribution 讀取物件。** Bucket 要維持 Block Public Access 啟用、使用 `Bucket owner enforced`，且不啟用 S3 靜態網站託管。Distribution 中將 Default root object 設為 `index.html`、Viewer protocol policy 設為 Redirect HTTP to HTTPS，並把 `403` 與 `404` 對應到自訂錯誤頁面，因為私有 S3 origin 找不到物件時通常回傳 `403`。使用自訂網域時，ACM 憑證必須在 `us-east-1` 申請；更新檔案後則要建立 CloudFront invalidation，訪客才會看到新版本。
 
 上一篇文章介紹了[如何單獨使用 Amazon S3 架設靜態網站](/posts/how-to-host-static-website-on-s3/)。這種方式設定簡單，但 S3 Website endpoint 只支援 HTTP，而且必須讓 Bucket 內容可以被公開讀取。
 
@@ -19,7 +22,7 @@ date: 2026-08-15
 使用者 -- HTTPS --> CloudFront -- OAC / SigV4 --> 私有 S3 Bucket
 ```
 
-這篇文章會使用一般的 S3 Bucket endpoint 作為 CloudFront origin，不啟用 S3 靜態網站託管，也不公開 S3 Bucket。CloudFront 會透過 Origin Access Control（OAC）存取 Bucket，讓網站使用者只能從 CloudFront 取得內容。
+以下使用一般的 S3 Bucket endpoint 作為 CloudFront origin，不啟用 S3 靜態網站託管，也不公開 S3 Bucket。CloudFront 會透過 OAC 存取 Bucket，讓網站使用者只能從 CloudFront 取得內容。先說明 Console 的設定步驟，最後再提供對應的 Terraform 設定。
 
 ## S3 Website endpoint 與 CloudFront origin 的差異
 

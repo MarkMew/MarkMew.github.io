@@ -7,8 +7,11 @@ categories: [AWS, Systems Manager]
 tags: [AWS, EC2, IAM, SSM]
 keywords: [AWS Systems Manager, Session Manager, EC2]
 date: 2026-5-2
+last_modified_at: 2026-12-19
 lang: ja
 ---
+
+**AWS Systems Manager で EC2 を管理するには、`AmazonSSMManagedInstanceCore` ポリシーを付与した IAM Role をインスタンスにアタッチし、`SSM Agent` を稼働させ、Systems Manager エンドポイントへのアウトバウンド TCP 443 を許可します。そうすれば EC2 はマネージドノードとなり、SSH / RDP ポートを開放せずに Session Manager で接続できます。** NAT のないプライベートサブネットでは、`ssm`、`ssmmessages`、`ec2messages` の 3 つの Interface VPC Endpoint が必要です。`aws ssm describe-instance-information` で `PingStatus` が `Online` になっていれば設定完了です。Systems Manager の多くの機能は追加料金がかからず、コストは主に CloudWatch Logs、VPC Endpoint、KMS などの周辺サービスで発生します。
 
 オンプレ環境で仮想化基盤を管理する場合、
 
@@ -31,6 +34,8 @@ AWS でその役割を担うのが `Systems Manager` です。
 運用ポリシー、実行コマンド、システム状態をまとめて可視化・統制したい場合は、
 
 `Systems Manager` が非常に有効です。
+
+以下では、事前準備、設定手順、Session Manager での接続方法、よくあるエラーの切り分けを順に説明します。
 
 ## Systems Manager とは
 

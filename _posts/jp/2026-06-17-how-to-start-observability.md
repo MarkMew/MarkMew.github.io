@@ -8,7 +8,10 @@ tags: [DevOps, Observability]
 keywords: [DevOps, Observability, オブザーバビリティ, ログ, メトリクス, トレース]
 lang: ja
 date: 2026-06-17
+last_modified_at: 2026-12-19
 ---
+
+**オブザーバビリティはログから始めます。まずログを検索できるプラットフォームに集約し、JSON や 1 行ログのような構造化された形式で出力し、次にメトリクスを整え、サービスが増えてリクエスト経路が長くなってからトレースを導入します。** メトリクスは Prometheus と Node Exporter（Kubernetes なら DaemonSet や `kube-prometheus-stack` の Helm Chart、仮想マシンならホストに直接インストールして `9100` ポートで公開）を使い、Grafana で CPU、Memory、Disk、Network の最初のダッシュボードを作り、少数の信頼できるアラートを追加します。トレースは OpenTelemetry の自動計装から始め、OTLP で OpenTelemetry Collector に送り、Jaeger や Grafana Tempo などのバックエンドに保存します。目的はすべてを一度に集めることではなく、問題が起きたときに「何が起きたか」「影響範囲はどれくらいか」「次にどこを調べるべきか」をチームがより早く答えられるようにすることです。
 
 数年前は DevOps や SRE という言葉をよく聞きました。
 
@@ -32,7 +35,7 @@ Observability、つまりオブザーバビリティも、すでにしばらく�
 
 実務の観点から、
 
-オブザーバビリティを導入するための道筋を整理してみます。
+ログ、メトリクス、トレースの導入方法を順に見ていき、最後におすすめの導入順序を整理します。
 
 ## まずは 3 本柱から
 

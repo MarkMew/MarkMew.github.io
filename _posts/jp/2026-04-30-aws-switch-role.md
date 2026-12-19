@@ -7,8 +7,11 @@ categories: [AWS]
 tags: [AWS, IAM, IAM Role]
 keywords: [IAM Role, Switch Role]
 date: 2026-4-30
+last_modified_at: 2026-12-19
 lang: ja
 ---
+
+**Switch Role を使うには、ターゲット AWS アカウントに IAM Role を作成し、その Trust Relationship でソースアカウントの特定のプリンシパルに `sts:AssumeRole` を許可したうえで、ソース側のプリンシパルにもその Role への `sts:AssumeRole` 権限を付与し、最後に Console 右上のアカウントメニューから `Switch role` を選んでターゲットのアカウント ID と Role 名を入力します。** 切替後に何ができるかはターゲット Role の権限ポリシーで決まり、Trust Relationship に MFA 条件を加えればより厳しく制御できます。なお、root ユーザーでログインしている場合は Switch Role を使えません。普段は低権限のアカウントで作業し、本番などの機密性の高いアカウントには必要なときだけ切り替えられ、切替のたびに CloudTrail に記録が残ります。
 
 AWS Cloud Console へのログイン方法はいくつかあります。
 
@@ -28,9 +31,9 @@ AWS SSO でログインする方法です。
 
 別の AWS アカウントに切り替える方法です。
 
-この記事では、この方式の考え方と
+以下では、ほかのログイン方式との違いを比較したうえで、
 
-設定手順を紹介します。
+設定手順とよくあるエラーを順に説明します。
 
 ## 図で見るログイン方式の違い
 

@@ -8,47 +8,50 @@ tags: [AWS, SSM, State Manager, Systems Manager, ISO, Audit, Inventory, Complian
 keywords: [AWS Systems Manager, Inventory, Compliance, AppConfig, Parameter Store, ISO 稽核, 自動化, 組態管理, AWS 運維]
 lang: zh-TW
 date: 2026-06-13
+last_modified_at: 2026-12-19
 ---
+
+**除了 Session Manager、Run Command、Patch Manager 與 State Manager，Systems Manager 還提供 Inventory（軟體資產清單）、Compliance（Patch 與 Association 的合規狀態）、Maintenance Window（受控的維護時段），以及 AppConfig 和 Parameter Store（組態管理）。** Inventory 通常透過 State Manager 建立 Association，定期執行 `AWS-GatherSoftwareInventory` 收集。AppConfig 負責應用程式的動態組態與 Feature Flag，支援分階段部署；Parameter Store 則以階層式命名集中管理參數，支援版本管理，`SecureString` 可用 KMS 加密。這些功能結合起來，就能產出 ISO 稽核需要的資產紀錄、變更時段與執行證據。
 
 前幾篇我們提到 Systems Manager 的相關應用
 
-可以啟用 Session Manager 讓不同使用者可以登入同一台機械
+可以啟用 Session Manager 讓不同使用者可以登入同一台機器
 
-可以排成上 Patch 做漏洞修補
+可以排程上 Patch 做漏洞修補
 
-可以在目標機械上執行 script 語法
+可以在目標機器上執行 script 語法
 
 可以做狀態合規管理
 
 其實最終目的是相同的
 
-都是為了讓我們對於管理的機械有更高的掌握度
+都是為了讓我們對於管理的機器有更高的掌握度
 
 而這些更高的掌握度直接關聯的就是 ISO 稽核
 
 當然我們清楚 ISO 要做的事情不僅僅是這些
 
-因此這篇我將補足介紹剩下能夠協助做到管理的部分
+因此以下我將依序補足介紹剩下能夠協助做到管理的部分，最後再整理它們和 ISO 稽核的關係
 
 
 ## Inventory（軟體清單）
 
 ### 什麼是 Inventory
 
-`Inventory` 是 AWS Systems Manager 中用於收集和管理 EC2 實例資訊的功能。它能夠定期掃描受管機械，收集作業系統、安裝的應用程式、網路配置等詳細資訊。
+`Inventory` 是 AWS Systems Manager 中用於收集和管理 EC2 實例資訊的功能。它能夠定期掃描受管機器，收集作業系統、安裝的應用程式、網路配置等詳細資訊。
 
 ### 使用 State Manager 定期執行 AWS-GatherSoftwareInventory
 
 透過在 State Manager 中建立 Association，指定 `AWS-GatherSoftwareInventory` 文件，可以定期執行軟體清單收集任務：
 
 1. **自動化收集**：無需手動逐台檢查，系統自動定期執行
-2. **完整的軟體列表**：不僅記錄作業系統版本，更詳細列出每台機械安裝的軟體及版本
+2. **完整的軟體列表**：不僅記錄作業系統版本，更詳細列出每台機器安裝的軟體及版本
 3. **雲端版本的資產管理工具**：相當於企業級 IT 資產管理工具（如 Lansweeper）的雲端實現
 
 ### Inventory 的優勢
 
-- **合規審計**：快速生成機械資產清單供稽核使用
-- **安全漏洞追蹤**：了解所有機械上安裝的軟體版本，便於識別安全漏洞
+- **合規審計**：快速生成機器資產清單供稽核使用
+- **安全漏洞追蹤**：了解所有機器上安裝的軟體版本，便於識別安全漏洞
 - **成本優化**：掌握軟體授權使用情況，避免過度購買或授權風險
 
 ## Compliance（合規管理）
@@ -62,18 +65,18 @@ date: 2026-06-13
 在 State Manager 建立的 Association，包含以下內容的執行狀態都會在 Compliance 中明確呈現：
 
 1. **Patch Manager 執行結果**
-   - 哪些機械已成功執行補丁更新
-   - 哪些機械因故未能正確套用補丁
+   - 哪些機器已成功執行補丁更新
+   - 哪些機器因故未能正確套用補丁
    - 詳細的補丁安裝失敗原因
 
 2. **Association 執行追蹤**
    - 每個 Association 的最後執行時間
    - 執行是否成功或失敗
-   - 機械是否正確關連到相關文件
+   - 機器是否正確關聯到相關文件
 
 3. **合規儀表板**
-   - 快速概覽所有受管機械的合規狀態
-   - 識別不合規的機械，進行針對性修正
+   - 快速概覽所有受管機器的合規狀態
+   - 識別不合規的機器，進行針對性修正
    - 生成合規報告供 ISO 稽核使用
 
 ### 實踐建議
@@ -99,7 +102,7 @@ date: 2026-06-13
 
 - 定義維護窗口的開始時間和持續時間
 - 指定要執行的任務（如 Patch Manager）
-- 設定目標機械的選擇方式（按 Tag 或 Resource Group）
+- 設定目標機器的選擇方式（按 Tag 或 Resource Group）
 - 配置失敗時的重試策略
 
 ## 組態管理（Configuration Management）

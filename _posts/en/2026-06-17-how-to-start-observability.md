@@ -8,7 +8,10 @@ tags: [DevOps, Observability]
 keywords: [DevOps, Observability, logs, metrics, traces]
 lang: en
 date: 2026-06-17
+last_modified_at: 2026-12-19
 ---
+
+**Start observability with Logs: collect them into one searchable platform and output them as structured, single-line records such as JSON, then add Metrics, and introduce Traces only when services multiply and request paths get longer.** For Metrics, Prometheus with Node Exporter (a DaemonSet or the `kube-prometheus-stack` Helm Chart on Kubernetes, or a host install exposing port `9100` on VMs) plus a first Grafana dashboard covers CPU, memory, disk, and network, followed by a small number of trustworthy alerts. For Traces, use OpenTelemetry with automatic instrumentation, send data over OTLP to an OpenTelemetry Collector, and store it in a backend such as Jaeger or Grafana Tempo. The goal is not to collect everything at once, but to help the team answer faster what happened, how large the impact is, and where to investigate next.
 
 A few years ago, people often talked about DevOps and SRE.
 
@@ -32,7 +35,7 @@ As usual, this article will not begin with complicated theory.
 
 Instead, I want to start from a practical perspective
 
-and organize a path for introducing observability.
+and walk through the adoption path in order: Logs, Metrics, Traces, and finally a suggested adoption order.
 
 ## Start With The Three Pillars
 

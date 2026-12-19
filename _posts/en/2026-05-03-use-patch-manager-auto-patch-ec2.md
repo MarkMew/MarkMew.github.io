@@ -8,13 +8,16 @@ tags: [AWS, EC2, IAM, SSM]
 keywords: [AWS Systems Manager, Patch Manager, EC2, Auto Patching]
 lang: en
 date: 2026-05-03
+last_modified_at: 2026-12-19
 ---
+
+**To auto-patch EC2 with Patch Manager, create a patch baseline with auto-approval rules, create a maintenance window with a cron schedule, and register a Run Command task in it that runs `AWS-RunPatchBaseline` against your target instances with the operation set to `Scan` or `Install`.** The instances must already be managed by Systems Manager (IAM role with `AmazonSSMManagedInstanceCore`, SSM Agent running, endpoints reachable). Run `Scan` for a few weeks before switching to `Install`, and use separate baselines or patch groups with longer approval delays for production. Results appear as Compliant or Non-compliant in Patch Manager's Compliance view.
 
 Once you have Session Manager set up and SSM Agent running,
 
 the next step is to automate patch management itself.
 
-This is where Patch Manager comes in.
+This is where Patch Manager comes in. The sections below cover how it works, the scheduling setup step by step, common practices, and troubleshooting.
 
 ## What is Patch Manager?
 
@@ -36,7 +39,7 @@ Patch Manager offers:
 1. Centralized policy management
 2. Audit trails and compliance reports
 3. Flexible scheduling with maintenance windows
-4. Automatic rollback on failure
+4. Control over rebooting after patching (`RebootIfNeeded` / `NoReboot`)
 
 ## Prerequisites
 
@@ -149,7 +152,7 @@ Add a task within that maintenance window:
    - Or specify Instance IDs directly
 5. Parameters:
    - Operation: `Install` (scan + install) or `Scan` (scan only)
-   - Baseline Override: if multiple baselines exist, specify which one
+   - Baseline Override (optional): an S3 path to a patch baseline JSON file that overrides the default baseline at run time
 
 ### Step 4: Wait for Scheduled Execution
 

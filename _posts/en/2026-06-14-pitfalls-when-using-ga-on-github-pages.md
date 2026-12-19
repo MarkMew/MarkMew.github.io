@@ -9,12 +9,14 @@ tags: [GitHub, GitHub Pages, Google Search Console, SEO]
 keywords: [GitHub, GitHub Pages, Google Search Console, SEO]
 lang: en
 date: 2026-06-14
-last_modified_at: 2026-11-05
+last_modified_at: 2026-12-19
 ---
 
-This is an account of a sitemap problem I encountered while moving a GitHub Pages site to a custom domain. After the move, Search Console eventually fetched my sitemap. That sequence does not establish that a custom domain is required or that it speeds up indexing. A site on a `github.io` address can submit a sitemap too.
+**If Search Console reports `Couldn't fetch` for a GitHub Pages sitemap, check the exact sitemap URL, its HTTP response, robots.txt, redirects, and the property you submitted it under before changing DNS or buying a domain; a custom domain is not required, because a site on a `github.io` address can submit a sitemap too.** Google lists several possible fetch failures in the [Search Console sitemaps report help](https://support.google.com/webmasters/answer/7451001), and a domain purchase is not one of its requirements. A local `curl` request does not reproduce every request Google makes, so use the report's error details to narrow down the cause. In my case, the sitemap was fetched after I moved the site to a custom domain on Cloudflare and submitted it from a new Search Console property, but that does not show which change fixed it, and a successful submission does not guarantee indexing.
 
-If Search Console reports `Couldn't fetch`, first check the exact sitemap URL, its HTTP response, robots.txt, redirects, and the property you submitted it under. Google lists several possible fetch failures; a domain purchase is not one of its requirements. See the [Search Console sitemaps report help](https://support.google.com/webmasters/answer/7451001).
+This is an account of a sitemap problem I encountered while moving a GitHub Pages site to a custom domain. After the move, Search Console eventually fetched my sitemap. That sequence does not establish that a custom domain is required or that it speeds up indexing.
+
+The sections below cover the fixes I tried, what I could and could not verify, and the Cloudflare and GitHub Pages custom domain setup I ended up with.
 
 ## How I Stepped on This Landmine
 
@@ -93,6 +95,7 @@ without update frequency hints.
 
 But in the end, GSC still did not accept it.
 
+{% raw %}
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
@@ -110,6 +113,7 @@ But in the end, GSC still did not accept it.
 
 </urlset>
 ```
+{% endraw %}
 
 #### What I could and could not verify
 
