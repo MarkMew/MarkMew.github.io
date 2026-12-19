@@ -21,7 +21,7 @@
           "identity": "did:web:www.markmew.com",
           "identityType": "did",
           "provenance": {
-            "publisher": "Mark Mew",
+            "publisher": "Mark_Mew",
             "sourceRepository": "https://github.com/MarkMew/MarkMew.github.io",
             "website": "https://www.markmew.com/"
           },
@@ -51,7 +51,7 @@
           "identity": "did:web:www.markmew.com",
           "identityType": "did",
           "provenance": {
-            "publisher": "Mark Mew",
+            "publisher": "Mark_Mew",
             "sourceRepository": "https://github.com/MarkMew/MarkMew.github.io",
             "website": "https://www.markmew.com/"
           },
@@ -81,7 +81,7 @@
           "identity": "did:web:www.markmew.com",
           "identityType": "did",
           "provenance": {
-            "publisher": "Mark Mew",
+            "publisher": "Mark_Mew",
             "sourceRepository": "https://github.com/MarkMew/MarkMew.github.io",
             "website": "https://www.markmew.com/"
           },
@@ -111,7 +111,7 @@
           "identity": "did:web:www.markmew.com",
           "identityType": "did",
           "provenance": {
-            "publisher": "Mark Mew",
+            "publisher": "Mark_Mew",
             "sourceRepository": "https://github.com/MarkMew/MarkMew.github.io",
             "website": "https://www.markmew.com/"
           },

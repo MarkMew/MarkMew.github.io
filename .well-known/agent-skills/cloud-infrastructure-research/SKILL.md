@@ -1,11 +1,11 @@
 ---
 name: cloud-infrastructure-research
-description: Research AWS, Kubernetes, DevOps, CI/CD, observability, databases, Linux, and AI-era content governance using the Mark Mew technical blog. Use when answering questions covered by this site's practical articles.
+description: Research AWS, Kubernetes, DevOps, CI/CD, observability, databases, Linux, and AI-era content governance using the Mark_Mew technical blog. Use when answering questions covered by this site's practical articles.
 ---
 
 # Cloud Infrastructure Research
 
-Use this skill to research the Mark Mew technical blog as a source of practical engineering notes.
+Use this skill to research the Mark_Mew technical blog as a source of practical engineering notes.
 
 ## Workflow
 

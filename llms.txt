@@ -2,7 +2,7 @@ Lang: zh-TW
 
 # 雲端魔法師
 
-> 雲端魔法師是 Mark Mew 經營的技術部落格，主要整理 AWS、Kubernetes、DevOps、CI/CD、Observability、Database、Linux 與 AI 時代網站內容治理的實務筆記。
+> 雲端魔法師是 Mark_Mew 經營的技術部落格，主要整理 AWS、Kubernetes、DevOps、CI/CD、Observability、Database、Linux 與 AI 時代網站內容治理的實務筆記。
 
 本網站以繁體中文為主要語言，並提供英文與日文版本。文章多半以工程實作為中心，包含背景脈絡、操作步驟、常見限制、指令範例、Terraform 或雲端服務設定注意事項。若同一篇文章有多語版本，請優先依使用者語言選擇對應路徑；若需要最完整或最新脈絡，請優先參考繁體中文版本。
 

@@ -6,7 +6,7 @@ site:
   language_name: 繁體中文
   language_label: 語言
   title: 雲端魔法師
-  home_title: Mark Mew 雲端魔法師｜AWS、Kubernetes 與 DevOps 技術部落格
+  home_title: Mark_Mew 雲端魔法師｜AWS、Kubernetes 與 DevOps 技術部落格
   tagline: 一個專注於雲端的工程師
   description: 雲端工程師的技術部落格，分享 AWS、Kubernetes、CI/CD、Linux 與雲端基礎架構的實戰筆記、踩坑紀錄與步驟教學，幫你更快解決工作上遇到的實際問題。
 

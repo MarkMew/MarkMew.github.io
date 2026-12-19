@@ -6,7 +6,7 @@ site:
   language_name: 日本語
   language_label: 言語
   title: クラウド魔法使い
-  home_title: Mark Mew クラウド魔法使い｜AWS・Kubernetes・DevOps 技術ブログ
+  home_title: Mark_Mew クラウド魔法使い｜AWS・Kubernetes・DevOps 技術ブログ
   tagline: クラウドに特化したエンジニア
   description: クラウドエンジニアによる技術ブログ。AWS、Kubernetes、CI/CD、Linux、クラウドインフラの実践メモやトラブルシューティング、手順解説をまとめ、現場の課題をすばやく解決するヒントを紹介します。
 

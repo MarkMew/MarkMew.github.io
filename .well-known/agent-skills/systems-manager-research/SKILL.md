@@ -1,11 +1,11 @@
 ---
 name: systems-manager-research
-description: Research AWS Systems Manager operations covering Session Manager, Patch Manager, Run Command, State Manager, Inventory, and Parameter Store using the Mark Mew technical blog.
+description: Research AWS Systems Manager operations covering Session Manager, Patch Manager, Run Command, State Manager, Inventory, and Parameter Store using the Mark_Mew technical blog.
 ---
 
 # Systems Manager Research
 
-Use this skill to research AWS Systems Manager capabilities documented in the Mark Mew Systems Manager article series.
+Use this skill to research AWS Systems Manager capabilities documented in the Mark_Mew Systems Manager article series.
 
 ## Workflow
 

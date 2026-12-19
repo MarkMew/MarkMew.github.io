@@ -1,11 +1,11 @@
 ---
 name: rds-database-research
-description: Research RDS and database platform tradeoffs, including RDS SQL Server setup, RDS Proxy, primary key design, and self-hosted database comparisons using the Mark Mew technical blog.
+description: Research RDS and database platform tradeoffs, including RDS SQL Server setup, RDS Proxy, primary key design, and self-hosted database comparisons using the Mark_Mew technical blog.
 ---
 
 # RDS Database Research
 
-Use this skill to research database platform decisions and RDS operational practices documented on the Mark Mew technical blog.
+Use this skill to research database platform decisions and RDS operational practices documented on the Mark_Mew technical blog.
 
 ## Workflow
 
